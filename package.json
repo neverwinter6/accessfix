@@ -1,0 +1,19 @@
+{
+  "name": "accessfix",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI agent that finds, fixes and verifies web accessibility issues, then opens a pull request.",
+  "workspaces": [
+    "agent",
+    "plugin/vite-plugin-data-src",
+    "demo-site"
+  ],
+  "scripts": {
+    "demo": "npm run dev --workspace demo-site",
+    "fix": "npm run start --workspace agent --",
+    "test": "npm run test --workspace agent"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

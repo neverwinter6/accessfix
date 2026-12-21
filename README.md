@@ -5,7 +5,27 @@
 **ForgeHacks December 2026**
 
 ## The problem
-_TODO (Alessandro)_
+Most of the web is hard or impossible to use for many people. At least
+[2.2 billion people](https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment)
+have a near or distance vision impairment (World Health Organization, February 2026), and those who
+rely on a screen reader hear only "button" or "link" when a page does not name its controls.
+
+The [WebAIM Million 2026](https://webaim.org/projects/million/) study of the top one million home pages found:
+
+- **95.9%** had detectable WCAG failures, with 56.1 errors per page on average
+- **96%** of all errors fall into six categories, listed below with the share of pages affected
+
+| Common error | Home pages | AccessFix |
+|---|---|---|
+| Low contrast text | 83.9% | reports it |
+| Missing alternative text for images | 53.1% | fixes it |
+| Missing form input labels | 51% | fixes it |
+| Empty links | 46.3% | fixes it |
+| Empty buttons | 30.6% | fixes it |
+| Missing document language | 13.5% | fixes it |
+
+Existing checkers find these problems and leave the work to developers. AccessFix writes the fix in the
+source code, verifies it and opens a pull request for a person to review.
 
 ## How it works
 Scanner → Locator → Fixer → Verifier → Reporter

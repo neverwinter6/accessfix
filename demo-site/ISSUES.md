@@ -1,8 +1,21 @@
 # Errori inseriti apposta (verità per la metrica)
 
-| # | Pagina | Elemento | Regola axe | File | Corretto? |
-|---|--------|----------|------------|------|-----------|
-| 1 |        |          | image-alt  |      |           |
-| 2 |        |          |            |      |           |
+16 elementi con errori corregibili (14 punti nel codice, perché le card prodotto sono generate da un `.map`), più 1 errore di contrasto che viene solo segnalato.
 
-_Da compilare: Alessandro + Francesco_
+| # | Elemento | Regola axe | File | Corretto? |
+|---|----------|------------|------|-----------|
+| 1 | `<html>` senza lang | html-has-lang | index.html | |
+| 2 | titolo mancante | document-title | index.html | |
+| 3 | logo | image-alt | src/components/Header.tsx | |
+| 4 | campo di ricerca | label | src/components/Header.tsx | |
+| 5 | bottone lente | button-name | src/components/Header.tsx | |
+| 6 | link account | link-name | src/components/Header.tsx | |
+| 7 | link carrello | link-name | src/components/Header.tsx | |
+| 8 | immagine hero | image-alt | src/App.tsx | |
+| 9-10 | 2 immagini prodotto | image-alt | src/components/Products.tsx | |
+| 11-12 | 2 bottoni "+" | button-name | src/components/Products.tsx | |
+| 13 | campo email | label | src/components/Newsletter.tsx | |
+| 14 | select frequenza | label | src/components/Newsletter.tsx | |
+| 15 | link foto | link-name | src/components/Footer.tsx | |
+| 16 | link chat | link-name | src/components/Footer.tsx | |
+| – | testo grigio chiaro | color-contrast (solo segnalato) | src/styles.css | no |

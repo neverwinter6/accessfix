@@ -1,9 +1,7 @@
 # Demo site
 
-Sito React + Vite con ~15 errori di accessibilità inseriti apposta (vedi ISSUES.md).
+A small React + Vite coffee shop with accessibility errors planted on purpose (see ISSUES.md).
 
-Dopo le 18:00 (Francesco):
 ```bash
-npm create vite@latest . -- --template react-ts
+npm run demo   # from the repository root, http://localhost:5173
 ```
-poi aggiungere il plugin data-src in vite.config.ts.

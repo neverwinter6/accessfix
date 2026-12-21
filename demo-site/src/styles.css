@@ -1,0 +1,10 @@
+body { margin: 0; font-family: system-ui, sans-serif; color: #2b1d14; background: #fffaf5; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; }
+nav, .search, footer, .newsletter { display: flex; gap: 12px; align-items: center; }
+main { max-width: 720px; margin: 0 auto; }
+.hero img { width: 100%; height: auto; }
+.products { display: flex; gap: 24px; }
+.newsletter { flex-wrap: wrap; margin: 32px 0; }
+/* Low contrast on purpose: AccessFix reports it but does not fix it. */
+.hint { color: #c4b5a8; }
+footer { justify-content: center; padding: 24px; }

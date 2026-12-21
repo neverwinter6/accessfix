@@ -37,8 +37,17 @@ npm run fix -- --url http://localhost:5173 --repo ./demo-site   # terminal 2
 The report, the diff and the screenshots are saved in `out/`. The source files are restored after the run;
 add `--max 2` or `--only image-alt,label` to limit the model calls (and the cost), `--keep` to keep the fixes, `--pr` to open a pull request, `--no-lighthouse` to skip the score.
 
+Add `--dry-run` to see what would be fixed and where, without any model call.
+
 ```bash
 npm test
+```
+
+A second test site in plain HTML lives in `agent/test/fixtures/static-site`:
+
+```bash
+npx vite agent/test/fixtures/static-site --port 5174
+npm run fix -- --url http://localhost:5174/contact.html --repo ./agent/test/fixtures/static-site --dry-run
 ```
 
 ## Results

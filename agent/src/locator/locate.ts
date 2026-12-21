@@ -1,6 +1,7 @@
-// Finds the file and line of a violation: page-level rules → data-src → grep → LLM.
+// Finds the file and line of a violation: page-level rules → data-src → static HTML → grep → LLM.
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
+import { JSDOM } from "jsdom";
 import type { AskModel } from "../fixer/model.js";
 import type { Violation } from "../types.js";
 
@@ -28,15 +29,42 @@ async function sourceFiles(repo: string, dir = repo): Promise<string[]> {
 
 const lineOf = (content: string, index: number) => content.slice(0, index).split("\n").length;
 
-/** lang and title live in the HTML entry point, which has no data-src. */
-async function locateInIndex(violation: Violation, repo: string): Promise<Source | undefined> {
-  for (const file of ["index.html", "public/index.html"]) {
-    const content = await readFile(join(repo, file), "utf8").catch(() => undefined);
-    if (content === undefined) continue;
-    const tag = violation.rule === "document-title" ? /<head[\s>]/i : /<html[\s>]/i;
-    const match = tag.exec(content);
-    if (match) return { file, line: lineOf(content, match.index) };
+/** The HTML files that can be behind a page URL, most specific first. */
+function htmlFiles(pageUrl: string): string[] {
+  const path = decodeURIComponent(new URL(pageUrl).pathname).slice(1);
+  if (path.endsWith(".html")) return [path, `public/${path}`];
+  const folder = path && !path.endsWith("/") ? `${path}/` : path;
+  // index.html last: single page apps serve it for every route.
+  return [...new Set([`${folder}index.html`, "index.html", "public/index.html"])];
+}
+
+async function readPage(violation: Violation, repo: string) {
+  for (const file of htmlFiles(violation.page)) {
+    const content = await readFile(resolveInRepo(repo, file), "utf8").catch(() => undefined);
+    if (content !== undefined) return { file, content };
   }
+}
+
+/** lang and title live in the HTML page itself, which has no data-src. */
+async function locateInPage(violation: Violation, repo: string): Promise<Source | undefined> {
+  const page = await readPage(violation, repo);
+  if (!page) return;
+  const tag = violation.rule === "document-title" ? /<head[\s>]/i : /<html[\s>]/i;
+  const match = tag.exec(page.content);
+  if (match) return { file: page.file, line: lineOf(page.content, match.index) };
+}
+
+/** For elements written directly in HTML, the selector gives the exact line. */
+async function locateInStaticHtml(violation: Violation, repo: string): Promise<Source | undefined> {
+  const page = await readPage(violation, repo);
+  if (!page) return;
+  const dom = new JSDOM(page.content, { includeNodeLocations: true });
+  const element = dom.window.document.querySelector(violation.selector);
+  // Scripts can change the page: accept only an element with the same opening tag.
+  const rendered = JSDOM.fragment(violation.html).firstElementChild;
+  if (!element || !rendered || element.cloneNode().isEqualNode(rendered.cloneNode()) === false) return;
+  const location = dom.nodeLocation(element);
+  if (location) return { file: page.file, line: location.startLine };
 }
 
 function locateByDataSrc(violation: Violation): Source | undefined {
@@ -56,7 +84,7 @@ async function locateByGrep(violation: Violation, repo: string): Promise<Source 
     const hits: Source[] = [];
     for (const file of files) {
       const content = await readFile(join(repo, file), "utf8");
-      const text = needle.replace(/^class=/, "className=");
+      const text = file.endsWith(".html") ? needle : needle.replace(/^class=/, "className=");
       for (let at = content.indexOf(text); at !== -1; at = content.indexOf(text, at + 1)) {
         hits.push({ file, line: lineOf(content, at) });
       }
@@ -85,7 +113,12 @@ async function locateByModel(violation: Violation, repo: string, ask: AskModel):
 
 export async function locate(violation: Violation, repo: string, ask: AskModel): Promise<Source | undefined> {
   if (violation.rule === "html-has-lang" || violation.rule === "document-title") {
-    return locateInIndex(violation, repo);
+    return locateInPage(violation, repo);
   }
-  return locateByDataSrc(violation) ?? (await locateByGrep(violation, repo)) ?? locateByModel(violation, repo, ask);
+  return (
+    locateByDataSrc(violation) ??
+    (await locateInStaticHtml(violation, repo)) ??
+    (await locateByGrep(violation, repo)) ??
+    locateByModel(violation, repo, ask)
+  );
 }

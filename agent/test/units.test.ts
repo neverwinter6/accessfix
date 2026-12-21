@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
 import { addDataSrc } from "../../plugin/vite-plugin-data-src/src/index.js";
@@ -36,6 +37,23 @@ describe("locator", () => {
     expect(found).toEqual({ file: "src/App.tsx", line: 14 });
   });
 
+  const site = fileURLToPath(new URL("fixtures/static-site", import.meta.url));
+  const onPage = (path: string, over: Partial<Violation>) => violation({ page: `http://localhost/${path}`, ...over });
+
+  it("tells identical elements apart in static HTML", async () => {
+    const second = onPage("index.html", {
+      rule: "button-name",
+      selector: "li:nth-child(2) > button",
+      html: '<button class="reserve"><span aria-hidden="true">+</span></button>',
+    });
+    expect(await locate(second, site, noModel)).toEqual({ file: "index.html", line: 21 });
+  });
+
+  it("uses the HTML file of the scanned page", async () => {
+    const title = onPage("contact.html", { rule: "document-title", selector: "html", html: "<html>" });
+    expect(await locate(title, site, noModel)).toEqual({ file: "contact.html", line: 3 });
+  });
+
   it("refuses paths outside the repository", () => {
     expect(() => resolveInRepo("/repo", "../etc/passwd")).toThrow();
   });
@@ -70,6 +88,12 @@ describe("verify", () => {
 
   it("fails when the violation is still there", () => {
     expect(verify(before, scanOf([violation()]), [violation()])[0].passed).toBe(false);
+  });
+
+  it("passes a fixed element even if an identical one is still broken", () => {
+    const first = violation({ selector: "li:nth-child(1) > button" });
+    const second = violation({ id: "v-002", selector: "li:nth-child(2) > button" });
+    expect(verify(scanOf([first, second]), scanOf([second]), [first])[0].passed).toBe(true);
   });
 
   it("fails when the page broke, even with no violations left", () => {

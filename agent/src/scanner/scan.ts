@@ -45,17 +45,22 @@ export async function scan(url: string, shotsDir?: string): Promise<Scan> {
           // axe shortens long HTML, so read the element itself.
           html: (await page.locator(selector).first().evaluate((element) => element.outerHTML)).slice(0, 2000),
         };
-        if (shotsDir && violation.rule === "image-alt") {
-          await mkdir(shotsDir, { recursive: true });
-          violation.screenshot = join(shotsDir, `${violation.id}.png`);
-          // An invisible image cannot be captured: the model then works from the code alone.
-          await page
-            .locator(selector)
-            .first()
-            .screenshot({ path: violation.screenshot, timeout: 5000 })
-            .catch(() => delete violation.screenshot);
-        }
         violations.push(violation);
+      }
+    }
+
+    // Screenshots come last: taking one adds style="" to inputs, which would change the HTML read above.
+    if (shotsDir) {
+      await mkdir(shotsDir, { recursive: true });
+      for (const violation of violations.filter((v) => v.rule === "image-alt")) {
+        const path = join(shotsDir, `${violation.id}.png`);
+        // An invisible image cannot be captured: the model then works from the code alone.
+        await page
+          .locator(violation.selector)
+          .first()
+          .screenshot({ path, timeout: 5000 })
+          .then(() => (violation.screenshot = path))
+          .catch(() => {});
       }
     }
 

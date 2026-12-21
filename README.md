@@ -10,13 +10,35 @@ _TODO (Alessandro)_
 ## How it works
 Scanner → Locator → Fixer → Verifier → Reporter
 
+| Step | What it does | Uses AI |
+|---|---|---|
+| Scanner | Playwright + axe-core list the problems; Lighthouse scores the page | no |
+| Locator | Maps each problem to a file and line (`data-src` attribute, then text search) | only as last resort |
+| Fixer | Claude edits the source; for images it looks at a screenshot to write the alt text | yes |
+| Verifier | Scans again and compares screenshots | no |
+| Reporter | Markdown report and GitHub pull request | no |
+
+Fixed rules: `image-alt`, `button-name`, `label`, `link-name`, `html-has-lang`, `document-title`.
+Color contrast is reported but not changed.
+
 _TODO: architecture diagram (docs/architecture.png)_
 
 ## Quick start
+Requires Node 22.19 or newer.
+
 ```bash
 npm install
-npm run demo          # starts the demo site
-npm run fix -- --url http://localhost:5173 --repo ./demo-site
+npx playwright install chromium
+cp .env.example .env   # add ANTHROPIC_API_KEY (and GITHUB_TOKEN for --pr)
+npm run demo           # terminal 1: demo site on http://localhost:5173
+npm run fix -- --url http://localhost:5173 --repo ./demo-site   # terminal 2
+```
+
+The report, the diff and the screenshots are saved in `out/`. The source files are restored after the run;
+add `--keep` to keep the fixes, `--pr` to open a pull request, `--no-lighthouse` to skip the score.
+
+```bash
+npm test
 ```
 
 ## Results

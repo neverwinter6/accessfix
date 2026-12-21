@@ -30,10 +30,11 @@ jobs:
         working-directory: head
       - name: Start the site before and after the change
         run: |
-          (cd base && npm run demo -- --port 5180 --strictPort > ../base.log 2>&1 &)
-          (cd head && npm run demo -- --port 5181 --strictPort > ../head.log 2>&1 &)
-          curl --silent --retry 30 --retry-delay 1 --retry-connrefused http://localhost:5180 > /dev/null
-          curl --silent --retry 30 --retry-delay 1 --retry-connrefused http://localhost:5181 > /dev/null
+          (cd base && npm run dev --workspace demo-site -- --port 5180 --strictPort > ../base.log 2>&1 &)
+          (cd head && npm run dev --workspace demo-site -- --port 5181 --strictPort > ../head.log 2>&1 &)
+          for port in 5180 5181; do
+            curl --silent --retry 30 --retry-delay 1 --retry-connrefused "http://localhost:$port" > /dev/null || { cat base.log head.log; exit 1; }
+          done
       - name: Measure the base branch
         working-directory: head
         run: |

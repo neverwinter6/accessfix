@@ -14,6 +14,12 @@ function isSameElement(a: Violation, b: Violation, all: Violation[]): boolean {
   return unique && html === withoutDataSrc(b.html);
 }
 
+/** Rules with more problems after the fixes than before: the fixes introduced them. */
+export function newIssues(before: Scan, after: Scan | Error): string[] {
+  if (after instanceof Error) return [];
+  return Object.keys(after.issueCounts).filter((rule) => after.issueCounts[rule] > (before.issueCounts[rule] ?? 0));
+}
+
 export function verify(before: Scan, after: Scan | Error, fixed: Violation[]): Verification[] {
   // A page that no longer loads has no violations, so it must count as a failure.
   const broken =

@@ -1,7 +1,7 @@
 // Readable Markdown report, also used as the pull request description.
 import type { RunSummary } from "../types.js";
 
-export function buildReport(summary: RunSummary, contrastIssues: string[], skipped = new Set<string>()): string {
+export function buildReport(summary: RunSummary, contrastIssues: string[], skipped = new Set<string>(), introduced: string[] = []): string {
   const { violations, fixes, verifications } = summary;
   const passed = new Set(verifications.filter((v) => v.passed).map((v) => v.violationId));
 
@@ -31,6 +31,9 @@ export function buildReport(summary: RunSummary, contrastIssues: string[], skipp
 
   if (verifications.some((v) => v.layoutChanged)) {
     lines.push("", "⚠️ The page looks different after the fixes. Please check it before merging.");
+  }
+  if (introduced.length) {
+    lines.push("", `⚠️ The fixes introduced new accessibility problems: ${introduced.join(", ")}. Do not merge as is.`);
   }
   if (contrastIssues.length) {
     lines.push("", "## Color contrast (reported, not changed)", "", ...contrastIssues.map((s) => `- \`${s}\``));

@@ -7,7 +7,7 @@ import { applyEdit } from "../src/fixer/fix.js";
 import { locate, resolveInRepo } from "../src/locator/locate.js";
 import type { Scan } from "../src/scanner/scan.js";
 import type { Violation } from "../src/types.js";
-import { verify } from "../src/verifier/verify.js";
+import { newIssues, verify } from "../src/verifier/verify.js";
 
 const violation = (over: Partial<Violation> = {}): Violation => ({
   id: "v-001",
@@ -78,6 +78,7 @@ describe("verify", () => {
     contrastIssues: [],
     screenshot: png,
     pageText: "",
+    issueCounts: {},
     elementCount,
   });
   const before = scanOf([violation()]);
@@ -94,6 +95,11 @@ describe("verify", () => {
     const first = violation({ selector: "li:nth-child(1) > button" });
     const second = violation({ id: "v-002", selector: "li:nth-child(2) > button" });
     expect(verify(scanOf([first, second]), scanOf([second]), [first])[0].passed).toBe(true);
+  });
+
+  it("reports problems introduced by a fix", () => {
+    const after = { ...scanOf([]), issueCounts: { "aria-valid-attr": 1, region: 2 } };
+    expect(newIssues({ ...scanOf([]), issueCounts: { region: 2 } }, after)).toEqual(["aria-valid-attr"]);
   });
 
   it("fails when the page broke, even with no violations left", () => {

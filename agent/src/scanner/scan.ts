@@ -11,6 +11,7 @@ export type Scan = {
   violations: Violation[];
   contrastIssues: string[]; // selectors: reported, never fixed
   screenshot: Buffer; // full page
+  issueCounts: Record<string, number>; // every axe rule, to spot errors introduced by a fix
   pageText: string; // visible text, so the model knows what the page is about
   elementCount: number; // used to detect a page broken by a fix
 };
@@ -25,11 +26,12 @@ export async function scan(url: string, shotsDir?: string): Promise<Scan> {
     if (!response?.ok()) throw new Error(`${url} answered ${response?.status() ?? "nothing"}`);
     if (await page.locator("vite-error-overlay").count()) throw new Error("The site does not compile");
 
-    const results = await new AxeBuilder({ page }).withRules([...RULES, "color-contrast"]).analyze();
+    const results = await new AxeBuilder({ page }).analyze();
     const violations: Violation[] = [];
     const contrastIssues: string[] = [];
 
-    for (const result of results.violations) {
+    const wanted = results.violations.filter((r) => r.id === "color-contrast" || RULES.includes(r.id as Rule));
+    for (const result of wanted) {
       for (const node of result.nodes) {
         const selector = node.target.join(" ");
         if (result.id === "color-contrast") {
@@ -68,6 +70,7 @@ export async function scan(url: string, shotsDir?: string): Promise<Scan> {
       violations,
       contrastIssues,
       screenshot: await page.screenshot({ fullPage: true }),
+      issueCounts: Object.fromEntries(results.violations.map((r) => [r.id, r.nodes.length])),
       pageText: (await page.locator("body").innerText()).slice(0, 1500),
       elementCount: await page.locator("body *").count(),
     };

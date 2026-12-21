@@ -1,4 +1,5 @@
 // Connects scanner → locator → fixer → verifier → reporter.
+import { writeFileSync } from "node:fs";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createPatch } from "diff";
@@ -11,7 +12,7 @@ import { buildReport } from "./reporter/report.js";
 import { lighthouseScore } from "./scanner/lighthouse.js";
 import { scan, type Scan } from "./scanner/scan.js";
 import type { Fix, RunSummary, Violation } from "./types.js";
-import { verify } from "./verifier/verify.js";
+import { newIssues, verify } from "./verifier/verify.js";
 
 export type Options = {
   url: string;
@@ -67,6 +68,16 @@ export async function run(options: Options) {
   const changed: ChangedFile[] = [];
   let report = "";
   let lastError: Error | undefined;
+  let introduced: string[] = [];
+
+  // Ctrl+C skips "finally", so the files must be restored from a signal handler too.
+  const onInterrupt = () => {
+    for (const [file, original] of originals) writeFileSync(resolveInRepo(repo, file), original);
+    log("Interrupted: source files restored");
+    process.exit(130);
+  };
+  const signals = options.keep ? [] : (["SIGINT", "SIGTERM", "SIGHUP"] as const);
+  for (const signal of signals) process.on(signal, onInterrupt);
 
   try {
     for (const group of selected) {
@@ -95,6 +106,7 @@ export async function run(options: Options) {
     const after: Scan | Error = await scan(url).catch((error: Error) => error);
     const fixedIds = new Set(summary.fixes.map((fix: Fix) => fix.violationId));
     summary.verifications = verify(before, after, summary.violations.filter((v) => fixedIds.has(v.id)));
+    introduced = newIssues(before, after);
     if (options.lighthouse && !(after instanceof Error)) summary.lighthouseAfter = await lighthouseScore(url);
 
     for (const [file, original] of originals) {
@@ -105,7 +117,7 @@ export async function run(options: Options) {
     const attempted = new Set(selected.flat().map((v) => v.id));
     const fixedNow = new Set(summary.fixes.map((fix) => fix.violationId));
     const skipped = summary.violations.filter((v) => !attempted.has(v.id) && !fixedNow.has(v.id) && v.source);
-    report = buildReport(summary, before.contrastIssues, new Set(skipped.map((v) => v.id)));
+    report = buildReport(summary, before.contrastIssues, new Set(skipped.map((v) => v.id)), introduced);
     await mkdir(outDir, { recursive: true });
     await writeFile(join(outDir, "report.md"), report);
     await writeFile(join(outDir, "summary.json"), JSON.stringify(summary, null, 2));
@@ -114,17 +126,18 @@ export async function run(options: Options) {
     if (!options.keep) {
       for (const [file, original] of originals) await writeFile(resolveInRepo(repo, file), original);
     }
+    for (const signal of signals) process.off(signal, onInterrupt);
   }
 
   let prUrl: string | undefined;
   if (options.pr) {
     const passed = summary.verifications.filter((v) => v.passed).length;
-    // A pull request is opened only when every applied fix passed verification.
-    if (passed > 0 && passed === summary.verifications.length) {
+    // A pull request is opened only when every fix passed and none introduced a new problem.
+    if (passed > 0 && passed === summary.verifications.length && introduced.length === 0) {
       log("Opening the pull request…");
       prUrl = await openPullRequest(repo, changed, report);
     } else {
-      log("No pull request: some fixes did not pass verification (see report.md)");
+      log("No pull request: the fixes did not pass verification (see report.md)");
     }
   }
 

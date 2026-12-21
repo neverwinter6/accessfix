@@ -1,3 +1,70 @@
-// Playwright + axe-core → Violation[] (Francesco)
-// TODO dopo le 18:00
-export {};
+// Playwright + axe-core → Violation[]
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
+import { AxeBuilder } from "@axe-core/playwright";
+import { chromium } from "playwright";
+import type { Impact, Rule, Violation } from "../types.js";
+
+export const RULES: Rule[] = ["image-alt", "button-name", "label", "link-name", "html-has-lang", "document-title"];
+
+export type Scan = {
+  violations: Violation[];
+  contrastIssues: string[]; // selectors: reported, never fixed
+  screenshot: Buffer; // full page
+  elementCount: number; // used to detect a page broken by a fix
+};
+
+export async function scan(url: string, shotsDir?: string): Promise<Scan> {
+  const browser = await chromium.launch();
+  try {
+    // axe needs a page that belongs to an explicit context.
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    const response = await page.goto(url, { waitUntil: "networkidle" });
+    if (!response?.ok()) throw new Error(`${url} answered ${response?.status() ?? "nothing"}`);
+    if (await page.locator("vite-error-overlay").count()) throw new Error("The site does not compile");
+
+    const results = await new AxeBuilder({ page }).withRules([...RULES, "color-contrast"]).analyze();
+    const violations: Violation[] = [];
+    const contrastIssues: string[] = [];
+
+    for (const result of results.violations) {
+      for (const node of result.nodes) {
+        const selector = node.target.join(" ");
+        if (result.id === "color-contrast") {
+          contrastIssues.push(selector);
+          continue;
+        }
+        const violation: Violation = {
+          id: `v-${String(violations.length + 1).padStart(3, "0")}`,
+          rule: result.id as Rule,
+          impact: (result.impact ?? "serious") as Impact,
+          page: url,
+          selector,
+          // axe shortens long HTML, so read the element itself.
+          html: (await page.locator(selector).first().evaluate((element) => element.outerHTML)).slice(0, 2000),
+        };
+        if (shotsDir && violation.rule === "image-alt") {
+          await mkdir(shotsDir, { recursive: true });
+          violation.screenshot = join(shotsDir, `${violation.id}.png`);
+          // An invisible image cannot be captured: the model then works from the code alone.
+          await page
+            .locator(selector)
+            .first()
+            .screenshot({ path: violation.screenshot, timeout: 5000 })
+            .catch(() => delete violation.screenshot);
+        }
+        violations.push(violation);
+      }
+    }
+
+    return {
+      violations,
+      contrastIssues,
+      screenshot: await page.screenshot({ fullPage: true }),
+      elementCount: await page.locator("body *").count(),
+    };
+  } finally {
+    await browser.close();
+  }
+}

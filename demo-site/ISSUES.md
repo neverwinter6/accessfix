@@ -4,19 +4,21 @@
 
 | # | Elemento | Regola axe | File | Corretto? |
 |---|----------|------------|------|-----------|
-| 1 | `<html>` senza lang | html-has-lang | index.html | |
-| 2 | titolo mancante | document-title | index.html | |
-| 3 | logo | image-alt | src/components/Header.tsx | |
-| 4 | campo di ricerca | label | src/components/Header.tsx | |
-| 5 | bottone lente | button-name | src/components/Header.tsx | |
-| 6 | link account | link-name | src/components/Header.tsx | |
-| 7 | link carrello | link-name | src/components/Header.tsx | |
-| 8 | immagine hero | image-alt | src/App.tsx | |
-| 9-10 | 2 immagini prodotto | image-alt | src/components/Products.tsx | |
-| 11-12 | 2 bottoni "+" | button-name | src/components/Products.tsx | |
-| 13 | campo email | label | src/components/Newsletter.tsx | |
-| 14 | link del logo | link-name | src/components/Header.tsx | |
-| 15 | link foto | link-name | src/components/Footer.tsx | |
-| 16 | link chat | link-name | src/components/Footer.tsx | |
-| 17 | select frequenza | select-name | src/components/Newsletter.tsx | |
+| 1 | `<html>` senza lang | html-has-lang | index.html |✅ |
+| 2 | titolo mancante | document-title | index.html |✅ |
+| 3 | logo | image-alt | src/components/Header.tsx |✅ |
+| 4 | campo di ricerca | label | src/components/Header.tsx |✅ |
+| 5 | bottone lente | button-name | src/components/Header.tsx |✅ |
+| 6 | link account | link-name | src/components/Header.tsx |✅ |
+| 7 | link carrello | link-name | src/components/Header.tsx |✅ |
+| 8 | immagine hero | image-alt | src/App.tsx |✅ |
+| 9-10 | 2 immagini prodotto | image-alt | src/components/Products.tsx |✅ |
+| 11-12 | 2 bottoni "+" | button-name | src/components/Products.tsx |✅ |
+| 13 | campo email | label | src/components/Newsletter.tsx |✅ |
+| 14 | link del logo | link-name | src/components/Header.tsx |✅ |
+| 15 | link foto | link-name | src/components/Footer.tsx |✅ |
+| 16 | link chat | link-name | src/components/Footer.tsx |✅ |
+| 17 | select frequenza | select-name | src/components/Newsletter.tsx |✅ |
 | – | testo grigio chiaro | color-contrast (solo segnalato) | src/styles.css | no |
+
+Ultima verifica: 21 dicembre 2026, giro completo con Claude (17 errori su 17 corretti, Lighthouse 37 → 96).

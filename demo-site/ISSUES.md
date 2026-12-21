@@ -1,6 +1,6 @@
 # Errori inseriti apposta (verità per la metrica)
 
-16 elementi con errori corregibili (14 punti nel codice, perché le card prodotto sono generate da un `.map`), più 1 errore di contrasto che viene solo segnalato.
+16 errori corregibili (13 modifiche al codice: le card prodotto sono generate da un `.map` e il logo conta sia come immagine sia come link), più 2 errori che AccessFix non corregge.
 
 | # | Elemento | Regola axe | File | Corretto? |
 |---|----------|------------|------|-----------|
@@ -15,7 +15,8 @@
 | 9-10 | 2 immagini prodotto | image-alt | src/components/Products.tsx | |
 | 11-12 | 2 bottoni "+" | button-name | src/components/Products.tsx | |
 | 13 | campo email | label | src/components/Newsletter.tsx | |
-| 14 | select frequenza | label | src/components/Newsletter.tsx | |
+| 14 | link del logo | link-name | src/components/Header.tsx | |
 | 15 | link foto | link-name | src/components/Footer.tsx | |
 | 16 | link chat | link-name | src/components/Footer.tsx | |
+| – | select frequenza | select-name (non supportato) | src/components/Newsletter.tsx | no |
 | – | testo grigio chiaro | color-contrast (solo segnalato) | src/styles.css | no |

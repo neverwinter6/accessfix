@@ -5,6 +5,7 @@ export type Rule =
   | "image-alt"
   | "button-name"
   | "label"
+  | "select-name"
   | "link-name"
   | "html-has-lang"
   | "document-title";

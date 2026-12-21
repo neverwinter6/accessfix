@@ -29,7 +29,7 @@ Octokit per le PR, demo site in React + Vite, test con vitest.
   Sonnet per fix e vision, Haiku per locator di riserva e report.
 - Scanner, verifier e agente PR non usano AI.
 - Le chiavi stanno in .env (mai nel repo). .env.example elenca le variabili.
-- Regole supportate (6 tipi): image-alt, button-name, label, link-name, html-has-lang, document-title.
+- Regole supportate (7 tipi): image-alt, button-name, label, select-name, link-name, html-has-lang, document-title.
   Il contrasto colori viene solo segnalato, non corretto.
 - Commit piccoli e frequenti sul proprio folder. Evitare modifiche nei folder degli altri.
 - Scrivere codice semplice e leggibile: la giuria guarda anche il repo. Tenere il README aggiornato.

@@ -10,8 +10,8 @@ import { locate, resolveInRepo } from "./locator/locate.js";
 import { openPullRequest, type ChangedFile } from "./reporter/pr.js";
 import { buildReport } from "./reporter/report.js";
 import { lighthouseScore } from "./scanner/lighthouse.js";
-import { scan, type Scan } from "./scanner/scan.js";
-import type { Fix, RunSummary, Violation } from "./types.js";
+import { RULES, scan, type Scan } from "./scanner/scan.js";
+import type { Fix, Rule, RunSummary, Violation } from "./types.js";
 import { newIssues, verify } from "./verifier/verify.js";
 
 export type Options = {
@@ -103,9 +103,31 @@ export async function run(options: Options) {
 
     log("Verifying…");
     await new Promise((resolve) => setTimeout(resolve, RELOAD_DELAY_MS));
-    const after: Scan | Error = await scan(url).catch((error: Error) => error);
-    const fixedIds = new Set(summary.fixes.map((fix: Fix) => fix.violationId));
-    summary.verifications = verify(before, after, summary.violations.filter((v) => fixedIds.has(v.id)));
+    const check = async () => {
+      const result: Scan | Error = await scan(url).catch((error: Error) => error);
+      const fixedIds = new Set(summary.fixes.map((fix: Fix) => fix.violationId));
+      summary.verifications = verify(before, result, summary.violations.filter((v) => fixedIds.has(v.id)));
+      return result;
+    };
+    let after = await check();
+
+    // One more attempt for what is still there. Not after a broken page: there is nothing to build on.
+    const failed = new Set(summary.verifications.filter((v) => !v.passed && !v.notes).map((v) => v.violationId));
+    const retries = selected.filter((group) => group.some((v) => failed.has(v.id)));
+    for (const group of retries) {
+      log(`Retrying ${group[0].rule} at ${group[0].source!.file}:${group[0].source!.line}`);
+      try {
+        const fixes = await fixViolations(group, repo, ask, before.pageText, true);
+        const ids = new Set(fixes.map((fix) => fix.violationId));
+        summary.fixes = [...summary.fixes.filter((fix) => !ids.has(fix.violationId)), ...fixes];
+      } catch (error) {
+        log(`  could not fix it: ${(error as Error).message}`);
+      }
+    }
+    if (retries.length) {
+      await new Promise((resolve) => setTimeout(resolve, RELOAD_DELAY_MS));
+      after = await check();
+    }
     introduced = newIssues(before, after);
     if (options.lighthouse && !(after instanceof Error)) summary.lighthouseAfter = await lighthouseScore(url);
 
@@ -117,7 +139,15 @@ export async function run(options: Options) {
     const attempted = new Set(selected.flat().map((v) => v.id));
     const fixedNow = new Set(summary.fixes.map((fix) => fix.violationId));
     const skipped = summary.violations.filter((v) => !attempted.has(v.id) && !fixedNow.has(v.id) && v.source);
-    report = buildReport(summary, before.contrastIssues, new Set(skipped.map((v) => v.id)), introduced);
+    const otherIssues = Object.fromEntries(
+      Object.entries(before.issueCounts).filter(([rule]) => rule !== "color-contrast" && !RULES.includes(rule as Rule)),
+    );
+    report = buildReport(summary, {
+      contrastIssues: before.contrastIssues,
+      otherIssues,
+      skipped: new Set(skipped.map((v) => v.id)),
+      introduced,
+    });
     await mkdir(outDir, { recursive: true });
     await writeFile(join(outDir, "report.md"), report);
     await writeFile(join(outDir, "summary.json"), JSON.stringify(summary, null, 2));

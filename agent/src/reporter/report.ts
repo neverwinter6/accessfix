@@ -1,7 +1,15 @@
 // Readable Markdown report, also used as the pull request description.
 import type { RunSummary } from "../types.js";
 
-export function buildReport(summary: RunSummary, contrastIssues: string[], skipped = new Set<string>(), introduced: string[] = []): string {
+export type ReportExtras = {
+  contrastIssues: string[];
+  otherIssues?: Record<string, number>; // axe rules AccessFix does not fix
+  skipped?: Set<string>; // left out on purpose with --only or --max
+  introduced?: string[]; // rules that got worse after the fixes
+};
+
+export function buildReport(summary: RunSummary, extras: ReportExtras): string {
+  const { contrastIssues, otherIssues = {}, skipped = new Set<string>(), introduced = [] } = extras;
   const { violations, fixes, verifications } = summary;
   const passed = new Set(verifications.filter((v) => v.passed).map((v) => v.violationId));
 
@@ -37,6 +45,10 @@ export function buildReport(summary: RunSummary, contrastIssues: string[], skipp
   }
   if (contrastIssues.length) {
     lines.push("", "## Color contrast (reported, not changed)", "", ...contrastIssues.map((s) => `- \`${s}\``));
+  }
+  if (Object.keys(otherIssues).length) {
+    lines.push("", "## Other issues found (not fixed by AccessFix)", "");
+    lines.push(...Object.entries(otherIssues).map(([rule, count]) => `- \`${rule}\`: ${count}`));
   }
   return lines.join("\n") + "\n";
 }

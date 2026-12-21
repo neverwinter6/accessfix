@@ -5,6 +5,7 @@ import { addDataSrc } from "../../plugin/vite-plugin-data-src/src/index.js";
 import { coveredByImageFix } from "../src/fixer/covered.js";
 import { applyEdit } from "../src/fixer/fix.js";
 import { locate, resolveInRepo } from "../src/locator/locate.js";
+import { buildReport } from "../src/reporter/report.js";
 import type { Scan } from "../src/scanner/scan.js";
 import type { Violation } from "../src/types.js";
 import { newIssues, verify } from "../src/verifier/verify.js";
@@ -119,5 +120,14 @@ describe("coveredByImageFix", () => {
 
   it("leaves a link with an icon alone", () => {
     expect(coveredByImageFix([image, link('<a href="/"><svg></svg></a>')]).size).toBe(0);
+  });
+});
+
+describe("report", () => {
+  it("lists the problems that are not fixed", () => {
+    const summary = { url: "http://localhost", violations: [], fixes: [], verifications: [] };
+    const report = buildReport(summary, { contrastIssues: [], otherIssues: { region: 2 } });
+    expect(report).toContain("`region`: 2");
+    expect(report).not.toContain("Lighthouse");
   });
 });

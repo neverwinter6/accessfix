@@ -40,7 +40,7 @@ export function applyEdit(content: string, edit: Edit, nearLine: number): string
  * Fixes a group of violations that come from the same line of source code.
  * Writes the file and returns one Fix per violation.
  */
-export async function fixViolations(group: Violation[], repo: string, ask: AskModel, pageText = ""): Promise<Fix[]> {
+export async function fixViolations(group: Violation[], repo: string, ask: AskModel, pageText = "", retry = false): Promise<Fix[]> {
   const [first] = group;
   const { file, line } = first.source!;
   const path = resolveInRepo(repo, file);
@@ -56,6 +56,7 @@ export async function fixViolations(group: Violation[], repo: string, ask: AskMo
       `Elements affected:\n${group.map((violation) => violation.html).join("\n")}`,
       image ? "The attached image is a screenshot of the first element." : "",
       pageText ? `Visible text of the page:\n<page>\n${pageText}\n</page>` : "",
+      retry ? "A previous edit to this file did not solve the violation. Fix it in a different way." : "",
       `The problem is around line ${line} of ${file}:`,
       `<file>\n${before}\n</file>`,
     ].join("\n\n"),

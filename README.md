@@ -18,10 +18,21 @@ Scanner → Locator → Fixer → Verifier → Reporter
 | Verifier | Scans again and compares screenshots | no |
 | Reporter | Markdown report and GitHub pull request | no |
 
-Fixed rules: `image-alt`, `button-name`, `label`, `link-name`, `html-has-lang`, `document-title`.
-Color contrast is reported but not changed.
+Fixed rules: `image-alt`, `button-name`, `label`, `select-name`, `link-name`, `html-has-lang`, `document-title`.
+Color contrast and all other axe findings are reported but not changed.
+A fix that fails verification gets one more attempt.
 
-_TODO: architecture diagram (docs/architecture.png)_
+```mermaid
+flowchart LR
+  URL[Running site] --> S[Scanner<br/>Playwright + axe]
+  S --> L[Locator<br/>data-src, HTML, search]
+  L --> F[Fixer<br/>Claude]
+  F --> V{Verifier<br/>axe + screenshots}
+  V -- still failing, once --> F
+  V --> R[Reporter]
+  R --> O[Report + diff]
+  R -- all fixes pass --> PR[GitHub pull request]
+```
 
 ## Quick start
 Requires Node 22.19 or newer.

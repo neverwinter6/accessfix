@@ -20,6 +20,14 @@ function modelFor(task: ModelTask): string {
   return override ?? (task === "fix" || task === "vision" ? SONNET : HAIKU);
 }
 
+// USD per million tokens, to show what a run costs.
+const PRICES: Record<string, { input: number; output: number }> = {
+  [SONNET]: { input: 2, output: 10 },
+  [HAIKU]: { input: 0.1, output: 0.5 },
+};
+
+export const usage = { calls: 0, usd: 0 };
+
 let client: Anthropic | undefined;
 
 export const askModel: AskModel = async <T>(task: ModelTask, request: ModelRequest) => {
@@ -47,6 +55,10 @@ export const askModel: AskModel = async <T>(task: ModelTask, request: ModelReque
       fallbacks: "default" as const,
     }),
   });
+
+  const price = PRICES[model] ?? PRICES[SONNET];
+  usage.calls += 1;
+  usage.usd += (response.usage.input_tokens * price.input + response.usage.output_tokens * price.output) / 1e6;
 
   if (response.stop_reason !== "end_turn") {
     throw new Error(`Model ${model} stopped with "${response.stop_reason}"`);

@@ -5,7 +5,15 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { chromium } from "playwright";
 import type { Impact, Rule, Violation } from "../types.js";
 
-export const RULES: Rule[] = ["image-alt", "button-name", "label", "link-name", "html-has-lang", "document-title"];
+export const RULES: Rule[] = [
+  "image-alt",
+  "button-name",
+  "label",
+  "select-name",
+  "link-name",
+  "html-has-lang",
+  "document-title",
+];
 
 export type Scan = {
   violations: Violation[];

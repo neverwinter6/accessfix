@@ -72,7 +72,14 @@ npm run fix -- --url http://localhost:5174/contact.html --repo ./agent/test/fixt
 ```
 
 ## Results
-_TODO: Lighthouse before/after, issues found/fixed_
+Measured with Claude on 21 December 2026, one full run per site:
+
+| Site | Issues fixed and verified | Lighthouse accessibility | Model calls |
+|---|---|---|---|
+| Demo shop (React) | 17 of 17 | 37 → 96 | 14 (about $0.05) |
+| Library site (plain HTML, 2 pages) | 9 of 9 | not measured | 8 (about $0.03) |
+
+The demo shop keeps one color contrast problem, which is reported and not changed.
 
 ## Team
 - Nicolò Giacometto — backend & agent

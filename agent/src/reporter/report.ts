@@ -1,7 +1,7 @@
 // Readable Markdown report, also used as the pull request description.
 import type { RunSummary } from "../types.js";
 
-export function buildReport(summary: RunSummary, contrastIssues: string[]): string {
+export function buildReport(summary: RunSummary, contrastIssues: string[], skipped = new Set<string>()): string {
   const { violations, fixes, verifications } = summary;
   const passed = new Set(verifications.filter((v) => v.passed).map((v) => v.violationId));
   const score = (value?: number) => value ?? "n/a";
@@ -17,7 +17,7 @@ export function buildReport(summary: RunSummary, contrastIssues: string[]): stri
     "|---|---|---|---|---|",
     ...violations.map((violation) => {
       const where = violation.source ? `${violation.source.file}:${violation.source.line}` : violation.selector;
-      const result = passed.has(violation.id) ? "✅ fixed" : "❌ needs a human";
+      const result = passed.has(violation.id) ? "✅ fixed" : skipped.has(violation.id) ? "⏭️ skipped" : "❌ needs a human";
       return `| ${violation.id} | ${violation.rule} | ${violation.impact} | \`${where}\` | ${result} |`;
     }),
     "",

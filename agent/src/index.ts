@@ -1,4 +1,4 @@
-// CLI: accessfix --url <url> --repo <path> [--pr] [--keep] [--no-lighthouse]
+// CLI: accessfix --url <url> --repo <path> [--only <rules>] [--max <n>] [--pr] [--keep] [--no-lighthouse]
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,13 +13,20 @@ const { values } = parseArgs({
   options: {
     url: { type: "string" },
     repo: { type: "string" },
+    only: { type: "string" }, // e.g. image-alt,label
+    max: { type: "string" },
     pr: { type: "boolean", default: false },
     keep: { type: "boolean", default: false },
     "no-lighthouse": { type: "boolean", default: false },
   },
 });
 if (!values.url || !values.repo) {
-  console.error("Usage: npm run fix -- --url <url> --repo <path> [--pr] [--keep] [--no-lighthouse]");
+  console.error("Usage: npm run fix -- --url <url> --repo <path> [--only <rules>] [--max <n>] [--pr] [--keep] [--no-lighthouse]");
+  process.exit(1);
+}
+const max = values.max === undefined ? undefined : Number(values.max);
+if (max !== undefined && !(Number.isInteger(max) && max > 0)) {
+  console.error("--max must be a positive number");
   process.exit(1);
 }
 
@@ -32,6 +39,8 @@ const { report, prUrl } = await run({
   repo: resolve(cwd, values.repo),
   outDir,
   ask: askModel,
+  only: values.only?.split(","),
+  max,
   keep: values.keep,
   pr: values.pr,
   lighthouse: !values["no-lighthouse"],

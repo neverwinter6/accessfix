@@ -17,6 +17,8 @@ export type Options = {
   repo: string;
   outDir: string;
   ask: AskModel;
+  only?: string[]; // rules to fix, all by default
+  max?: number; // maximum number of edits (one model call each), to save credits
   keep?: boolean; // leave the fixed files in the repo
   pr?: boolean;
   lighthouse?: boolean;
@@ -48,13 +50,17 @@ export async function run(options: Options) {
     groups.set(key, [...(groups.get(key) ?? []), violation]);
   }
 
+  const selected = [...groups.values()]
+    .filter((group) => !options.only || options.only.includes(group[0].rule))
+    .slice(0, options.max);
+
   const originals = new Map<string, string>();
   const changed: ChangedFile[] = [];
   let report = "";
   let lastError: Error | undefined;
 
   try {
-    for (const group of groups.values()) {
+    for (const group of selected) {
       const { file, line } = group[0].source!;
       log(`Fixing ${group[0].rule} at ${file}:${line}`);
       if (!originals.has(file)) originals.set(file, await readFile(resolveInRepo(repo, file), "utf8"));
@@ -81,7 +87,8 @@ export async function run(options: Options) {
       if (fixed !== original) changed.push({ path: file, before: original, after: fixed });
     }
 
-    report = buildReport(summary, before.contrastIssues);
+    const skipped = [...groups.values()].filter((group) => !selected.includes(group)).flat();
+    report = buildReport(summary, before.contrastIssues, new Set(skipped.map((v) => v.id)));
     await mkdir(outDir, { recursive: true });
     await writeFile(join(outDir, "report.md"), report);
     await writeFile(join(outDir, "summary.json"), JSON.stringify(summary, null, 2));

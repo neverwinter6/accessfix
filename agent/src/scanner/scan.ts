@@ -11,6 +11,7 @@ export type Scan = {
   violations: Violation[];
   contrastIssues: string[]; // selectors: reported, never fixed
   screenshot: Buffer; // full page
+  pageText: string; // visible text, so the model knows what the page is about
   elementCount: number; // used to detect a page broken by a fix
 };
 
@@ -62,6 +63,7 @@ export async function scan(url: string, shotsDir?: string): Promise<Scan> {
       violations,
       contrastIssues,
       screenshot: await page.screenshot({ fullPage: true }),
+      pageText: (await page.locator("body").innerText()).slice(0, 1500),
       elementCount: await page.locator("body *").count(),
     };
   } finally {

@@ -1,6 +1,7 @@
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
 import { addDataSrc } from "../../plugin/vite-plugin-data-src/src/index.js";
+import { coveredByImageFix } from "../src/fixer/covered.js";
 import { applyEdit } from "../src/fixer/fix.js";
 import { locate, resolveInRepo } from "../src/locator/locate.js";
 import type { Scan } from "../src/scanner/scan.js";
@@ -58,6 +59,7 @@ describe("verify", () => {
     violations,
     contrastIssues: [],
     screenshot: png,
+    pageText: "",
     elementCount,
   });
   const before = scanOf([violation()]);
@@ -73,5 +75,19 @@ describe("verify", () => {
   it("fails when the page broke, even with no violations left", () => {
     expect(verify(before, new Error("does not compile"), [violation()])[0].passed).toBe(false);
     expect(verify(before, scanOf([], 1), [violation()])[0].passed).toBe(false);
+  });
+});
+
+describe("coveredByImageFix", () => {
+  const image = violation({ id: "img", source: { file: "src/A.tsx", line: 3 }, html: '<img data-src="src/A.tsx:3" src="/logo.svg">' });
+  const link = (html: string) => violation({ id: "link", rule: "link-name", html });
+
+  it("links a nameless link to the image inside it", () => {
+    const covered = coveredByImageFix([image, link(`<a href="/">${image.html}</a>`)]);
+    expect(covered.get("link")).toBe("img");
+  });
+
+  it("leaves a link with an icon alone", () => {
+    expect(coveredByImageFix([image, link('<a href="/"><svg></svg></a>')]).size).toBe(0);
   });
 });

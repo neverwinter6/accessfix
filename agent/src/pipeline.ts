@@ -2,6 +2,7 @@
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createPatch } from "diff";
+import { coveredByImageFix } from "./fixer/covered.js";
 import { fixViolations } from "./fixer/fix.js";
 import type { AskModel } from "./fixer/model.js";
 import { locate, resolveInRepo } from "./locator/locate.js";
@@ -50,7 +51,15 @@ export async function run(options: Options) {
     groups.set(key, [...(groups.get(key) ?? []), violation]);
   }
 
+  // A link or button that only needs its image described is fixed by the image-alt edit.
+  const covered = !options.only || options.only.includes("image-alt") ? coveredByImageFix(summary.violations) : new Map();
+  for (const [key, group] of groups) {
+    if (group.every((v) => covered.has(v.id))) groups.delete(key);
+  }
+
+  // Images first, so their alt text is already in place for the other edits.
   const selected = [...groups.values()]
+    .sort((a, b) => Number(b[0].rule === "image-alt") - Number(a[0].rule === "image-alt"))
     .filter((group) => !options.only || options.only.includes(group[0].rule))
     .slice(0, options.max);
 
@@ -65,7 +74,13 @@ export async function run(options: Options) {
       log(`Fixing ${group[0].rule} at ${file}:${line}`);
       if (!originals.has(file)) originals.set(file, await readFile(resolveInRepo(repo, file), "utf8"));
       try {
-        summary.fixes.push(...(await fixViolations(group, repo, ask)));
+        const fixes = await fixViolations(group, repo, ask, before.pageText);
+        summary.fixes.push(...fixes);
+        // The same edit also counts for the links and buttons around these images.
+        for (const [id, imageId] of covered) {
+          const fix = fixes.find((f) => f.violationId === imageId);
+          if (fix) summary.fixes.push({ ...fix, violationId: id });
+        }
       } catch (error) {
         lastError = error as Error;
         log(`  could not fix it: ${lastError.message}`);
@@ -87,7 +102,9 @@ export async function run(options: Options) {
       if (fixed !== original) changed.push({ path: file, before: original, after: fixed });
     }
 
-    const skipped = [...groups.values()].filter((group) => !selected.includes(group)).flat();
+    const attempted = new Set(selected.flat().map((v) => v.id));
+    const fixedNow = new Set(summary.fixes.map((fix) => fix.violationId));
+    const skipped = summary.violations.filter((v) => !attempted.has(v.id) && !fixedNow.has(v.id) && v.source);
     report = buildReport(summary, before.contrastIssues, new Set(skipped.map((v) => v.id)));
     await mkdir(outDir, { recursive: true });
     await writeFile(join(outDir, "report.md"), report);

@@ -4,15 +4,15 @@ import type { RunSummary } from "../types.js";
 export function buildReport(summary: RunSummary, contrastIssues: string[], skipped = new Set<string>()): string {
   const { violations, fixes, verifications } = summary;
   const passed = new Set(verifications.filter((v) => v.passed).map((v) => v.violationId));
-  const score = (value?: number) => value ?? "n/a";
 
   const lines = [
     "# AccessFix report",
     "",
     `**${passed.size} of ${violations.length}** accessibility issues fixed and verified on ${summary.url}`,
     "",
-    `Lighthouse accessibility score: ${score(summary.lighthouseBefore)} → ${score(summary.lighthouseAfter)}`,
-    "",
+    ...(summary.lighthouseBefore === undefined
+      ? []
+      : [`Lighthouse accessibility score: ${summary.lighthouseBefore} → ${summary.lighthouseAfter ?? "n/a"}`, ""]),
     "| Issue | Rule | Impact | Where | Result |",
     "|---|---|---|---|---|",
     ...violations.map((violation) => {

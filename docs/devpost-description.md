@@ -1,10 +1,47 @@
-# Devpost description (bozza — Alessandro)
+# Devpost description
 
 ## Inspiration
+Many websites are hard or impossible to use with a screen reader: a button is announced only as
+"button", a picture as "image". According to the
+[WebAIM Million 2026](https://webaim.org/projects/million/), 95.9% of the top one million home pages
+have detectable WCAG failures. Most tools list these problems and leave the work to developers.
+We wanted to close that gap.
+
 ## What it does
+AccessFix is an AI agent that finds accessibility issues on a running website, fixes them in the
+source code, verifies every fix and opens a GitHub pull request for a person to review.
+
+- Fixes seven types of issue: missing image descriptions, unnamed buttons, links, form fields and
+  dropdowns, and missing page language and title
+- Shows what a screen reader gets from each element, before and after
+- Crawls a whole site and fixes all its pages in one run
+- Produces a visual report with scores, screenshots and code changes
+- Fails a pull request that introduces new accessibility problems
+
+Color contrast and other findings are reported, not changed.
+
 ## How we built it
+TypeScript and Node. Playwright, axe-core and Lighthouse scan the site; a small Vite plugin maps each
+element to its source line; Claude writes the fix, looking at a screenshot for images. Finding and
+verifying problems uses no AI, so the check never relies on the model's own opinion.
+We developed the project with Claude Code.
+
 ## Challenges
+Mapping what the browser shows back to the code; telling identical elements apart; not mistaking a
+broken page for a fixed one; restoring the source files even when a run is interrupted.
+
 ## Accomplishments
+On our demo site, with the real model, AccessFix fixed and verified 17 of 17 issues and raised the
+Lighthouse accessibility score from 37 to 96. On a second, plain HTML site it fixed 9 of 9 across two
+pages.
+
 ## What we learned
+An automatic fix is only useful if it is verified, and passing a check is not the same as being
+helpful: our first page title was just "Home" until we gave the model the page content.
+
 ## What's next (Shopify app, browser extension)
+More issue types, support for more frameworks, a Shopify app for store owners and a browser extension.
+
 ## Business model
+Free and open source for individual developers; a paid hosted service that checks every pull request
+for teams and agencies; later, a Shopify app for store owners.

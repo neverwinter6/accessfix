@@ -1,0 +1,36 @@
+# AccessFix
+
+Progetto per l'hackathon ForgeHacks December 2026 (Devpost, track AI for Social Good).
+Scadenza consegna: 27 dicembre 2026, ore 18:00 (ora italiana). Team: Nicolo (backend, agent/),
+Francesco (frontend, demo-site/ e plugin/), Alessandro (prodotto, docs, Devpost, QA).
+
+## Cosa fa
+Agente AI che trova problemi di accessibilita web, li corregge nel codice sorgente,
+verifica le correzioni e apre una pull request su GitHub.
+Flusso: Scanner -> Locator -> Fixer -> Verifier -> Reporter.
+
+## Stack
+Tutto Node/TypeScript (Node 22). Playwright, axe-core, Lighthouse, Claude via Anthropic SDK,
+Octokit per le PR, demo site in React + Vite, test con vitest.
+
+## Struttura
+- agent/src/types.ts: contratto dati (Violation, Fix, Verification, RunSummary). Non cambiarlo senza avvisare il team.
+- agent/src/scanner/: Playwright + axe-core + Lighthouse (di Francesco)
+- agent/src/locator/: dalla violazione al file e alla riga (data-src, grep, fallback LLM)
+- agent/src/fixer/: askModel (model.ts), fix e vision (alt text)
+- agent/src/verifier/: rilancia axe, confronto screenshot
+- agent/src/reporter/: PR con Octokit e report leggibile
+- plugin/vite-plugin-data-src/: aggiunge data-src="file:riga" agli elementi (solo in dev)
+- demo-site/: sito demo con circa 15 errori inseriti apposta (elenco in ISSUES.md)
+- docs/: script del video demo e testo Devpost
+
+## Regole
+- Ogni chiamata al modello passa da askModel in agent/src/fixer/model.ts (modello configurabile).
+  Sonnet per fix e vision, Haiku per locator di riserva e report.
+- Scanner, verifier e agente PR non usano AI.
+- Le chiavi stanno in .env (mai nel repo). .env.example elenca le variabili.
+- Regole supportate (6 tipi): image-alt, button-name, label, link-name, html-has-lang, document-title.
+  Il contrasto colori viene solo segnalato, non corretto.
+- Commit piccoli e frequenti sul proprio folder. Evitare modifiche nei folder degli altri.
+- Scrivere codice semplice e leggibile: la giuria guarda anche il repo. Tenere il README aggiornato.
+- Lingua: commenti e README in inglese, conversazione con il team in italiano.

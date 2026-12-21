@@ -49,7 +49,16 @@ The report, the diff and the screenshots are saved in `out/`. The source files a
 (also on Ctrl+C), and no pull request is opened if a fix fails or introduces a new problem;
 add `--max 2` or `--only image-alt,label` to limit the model calls (and the cost), `--keep` to keep the fixes, `--pr` to open a pull request, `--no-lighthouse` to skip the score.
 
-Add `--dry-run` to see what would be fixed and where, without any model call.
+Add `--crawl` to follow the links and fix every page of the site in one run (one pull request),
+or `--dry-run` to see what would be fixed and where, without any model call.
+
+Each run also writes `out/report.html`: scores, screenshots, the code changes and what a screen
+reader gets from every element before and after.
+
+### Checking pull requests
+`npm run fix -- --url <url> --check` only scans and fails when there are problems; with
+`--baseline <check.json>` it fails only on new ones. The
+[accessibility workflow](.github/workflows/accessibility.yml) does this on every pull request.
 
 ```bash
 npm test

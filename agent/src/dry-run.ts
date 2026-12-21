@@ -8,7 +8,7 @@ const needsModel = async (): Promise<never> => {
 
 export async function dryRun(url: string, repo: string): Promise<string> {
   const { violations, contrastIssues } = await scan(url);
-  const lines = [`${violations.length} violations, ${contrastIssues.length} contrast issues`];
+  const lines = [`${url}: ${violations.length} violations, ${contrastIssues.length} contrast issues`];
 
   for (const violation of violations) {
     const where = await locate(violation, repo, needsModel).then(

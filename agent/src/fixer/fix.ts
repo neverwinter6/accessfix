@@ -53,7 +53,7 @@ export async function fixViolations(group: Violation[], repo: string, ask: AskMo
     schema: EDIT_SCHEMA,
     prompt: [
       `Violation: ${first.rule} (${first.impact})`,
-      `Elements affected:\n${group.map((violation) => violation.html).join("\n")}`,
+      `Elements affected:\n${[...new Set(group.map((violation) => violation.html))].join("\n")}`,
       image ? "The attached image is a screenshot of the first element." : "",
       pageText ? `Visible text of the page:\n<page>\n${pageText}\n</page>` : "",
       retry ? "A previous edit to this file did not solve the violation. Fix it in a different way." : "",

@@ -2,9 +2,11 @@ import { fileURLToPath } from "node:url";
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
 import { addDataSrc } from "../../plugin/vite-plugin-data-src/src/index.js";
+import { worse } from "../src/check.js";
 import { coveredByImageFix } from "../src/fixer/covered.js";
 import { applyEdit } from "../src/fixer/fix.js";
 import { locate, resolveInRepo } from "../src/locator/locate.js";
+import { buildHtmlReport } from "../src/reporter/html.js";
 import { buildReport } from "../src/reporter/report.js";
 import type { Scan } from "../src/scanner/scan.js";
 import type { Violation } from "../src/types.js";
@@ -79,6 +81,7 @@ describe("verify", () => {
     contrastIssues: [],
     screenshot: png,
     pageText: "",
+    heard: {},
     issueCounts: {},
     elementCount,
   });
@@ -129,5 +132,32 @@ describe("report", () => {
     const report = buildReport(summary, { contrastIssues: [], otherIssues: { region: 2 } });
     expect(report).toContain("`region`: 2");
     expect(report).not.toContain("Lighthouse");
+  });
+});
+
+describe("screen reader view", () => {
+  const summary = {
+    url: "http://localhost",
+    violations: [violation({ rule: "button-name" })],
+    fixes: [],
+    verifications: [{ violationId: "v-001", passed: true, layoutChanged: false }],
+  };
+  const extras = { contrastIssues: [], heard: new Map([["v-001", { before: "button", after: 'button "<b>"' }]]) };
+
+  it("shows before and after in the report", () => {
+    expect(buildReport(summary, extras)).toContain('| button | button "<b>" |');
+  });
+
+  it("never puts text from the site into the HTML report unescaped", () => {
+    const html = buildHtmlReport(summary, extras, [], "<script>alert(1)</script>");
+    expect(html).not.toContain("<script>");
+    expect(html).not.toContain("<b>");
+  });
+});
+
+describe("check", () => {
+  it("fails only for problems that are new compared to the baseline", () => {
+    expect(worse({ label: 2, "link-name": 1 }, { label: 2 })).toEqual(["link-name"]);
+    expect(worse({ label: 1 }, { label: 2 })).toEqual([]);
   });
 });

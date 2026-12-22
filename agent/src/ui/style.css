@@ -23,7 +23,7 @@ button.secondary { color: var(--text); background: transparent; border-color: va
 button:disabled { cursor: default; color: var(--soft); background: var(--line); border-color: var(--line); }
 :is(button, input, a, summary, pre, ul):focus-visible { outline: 3px solid var(--ok); outline-offset: 2px; }
 #message:empty, #now:empty { display: none; } #message.error, #now.error { color: var(--todo); font-weight: 600; }
-#edits { list-style: none; padding: 0; margin: 16px 0; max-height: 380px; overflow-y: auto; border-top: 1px solid var(--line); }
+#edits { list-style: none; padding: 0; margin: 16px 0; border-top: 1px solid var(--line); }
 #edits li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 10px 4px; border-bottom: 1px solid var(--line); }
 #edits code { font-size: 14px; color: var(--soft); overflow-wrap: anywhere; }
 #steps { list-style: none; display: flex; gap: 8px; padding: 0; margin: 16px 0; }

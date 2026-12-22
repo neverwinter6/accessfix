@@ -15,6 +15,7 @@ const RULE_NAMES = {
 
 let target; // the site that was searched: fixing always uses the same one
 let stopped = false;
+let hasKey = false;
 
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const post = (path, body = {}) =>
@@ -42,7 +43,7 @@ function showFound({ pages, violations, contrast, edits, unlocated }) {
       const name = document.createElement("span");
       name.textContent = RULE_NAMES[rule] + (places > 1 ? ` (${places} places)` : "");
       const where = document.createElement("code");
-      where.textContent = `${file}:${line}`;
+      where.textContent = `${file.replaceAll("\\", "/")}:${line}`;
       item.append(name, where);
       return item;
     }),
@@ -59,7 +60,10 @@ function showFound({ pages, violations, contrast, edits, unlocated }) {
 function showCost() {
   const edits = Number(fixForm.max.value) || 0;
   $("fix").textContent = "Fix with AI";
-  $("cost").textContent = `Uses your credits: ${count(edits, "AI call")}, plus one for each fix that needs a second try`;
+  $("fix").disabled = !hasKey;
+  $("cost").textContent = hasKey
+    ? `Uses your credits: ${count(edits, "AI call")}, plus one for each fix that needs a second try`
+    : "Add ANTHROPIC_API_KEY to .env and restart the UI to fix.";
 }
 
 // The agent's log lines tell which step it is on.
@@ -175,4 +179,8 @@ $("stop").addEventListener("click", () => {
 
 fetch("/api/status")
   .then((response) => response.json())
-  .then(({ hasKey }) => ($("no-key").hidden = hasKey));
+  .then(({ hasKey: available }) => {
+    hasKey = available;
+    $("no-key").hidden = available;
+    showCost();
+  });

@@ -34,15 +34,12 @@ function setBusy(busy) {
   if (!busy) showCost();
 }
 
-/** Shows whether the account has an API key, here and in the header. */
+/** Shows whether the account has an API key inside the account dialog. */
 function setKeyState(available) {
   hasKey = available;
-  $("no-key").hidden = available;
   $("key-state").textContent = available ? "Key saved on this computer." : "No API key saved yet.";
   $("key-state").classList.toggle("is-saved", available);
   $("clear-key").hidden = !available;
-  $("key-badge").textContent = available ? "Key saved" : "No key";
-  $("key-badge").classList.toggle("is-saved", available);
   showCost();
 }
 
@@ -64,10 +61,6 @@ function showFound({ pages, violations, contrast, edits, unlocated }) {
       return item;
     }),
   );
-  $("metric-pages").textContent = pages;
-  $("metric-problems").textContent = violations;
-  $("metric-edits").textContent = edits.length;
-  $("metric-calls").textContent = "0";
   const total = edits.length + unlocated;
   fixForm.hidden = total === 0;
   fixForm.max.max = total;
@@ -83,7 +76,7 @@ function showCost() {
   $("fix").disabled = !hasKey;
   $("cost").textContent = hasKey
     ? `Uses your credits: ${count(edits, "AI call")}, plus one for each fix that needs a second try`
-    : "Add your Anthropic key in Account to fix.";
+    : "Add your Anthropic key from the account button to fix.";
 }
 
 // The agent's log lines tell which step it is on.
@@ -119,8 +112,6 @@ findForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   target = { url: findForm.url.value, repo: findForm.repo.value, crawl: findForm.crawl.checked };
   for (const id of ["found", "progress", "result"]) $(id).hidden = true;
-  for (const id of ["metric-pages", "metric-problems", "metric-edits"]) $(id).textContent = "—";
-  $("metric-calls").textContent = "0";
   setBusy(true);
   say($("message"), "Opening the site and looking for problems…");
   try {
@@ -167,11 +158,7 @@ fixForm.addEventListener("submit", async (event) => {
       const step = stepOf(line);
       if (step) showStep(step);
       if (step === "report") inReport = true;
-      if (line.startsWith("Model calls:")) {
-        cost = line;
-        const calls = line.match(/Model calls: (\d+)/);
-        if (calls) $("metric-calls").textContent = calls[1];
-      }
+      if (line.startsWith("Model calls:")) cost = line;
       if (inReport || stopped) continue; // the page shows the full report instead
       $("log").textContent += `${line}\n`;
       lastLine = line;

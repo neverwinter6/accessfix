@@ -12,88 +12,64 @@
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
-  <div class="announcement">Local only — your files and API key stay on this computer</div>
-  <div class="nav-wrap">
-    <nav class="nav container" aria-label="Main">
-      <a class="brand" href="#top">
-        <img class="brand-mark" src="/logo-mark.png" width="456" height="420" alt="">
-        <img class="brand-wordmark" src="/logo-wordmark.png" width="738" height="192" alt="AccessFix">
-      </a>
-      <div class="nav-links">
-        <a href="#scan">Scan</a>
-      </div>
-      <div class="nav-actions">
-        <span id="key-badge" class="key-badge">Checking key</span>
-        <button
-          id="account-button"
-          class="account-button"
-          type="button"
-          aria-label="Account"
-          aria-haspopup="dialog"
-          aria-controls="account-dialog"
-          title="Account"
-        >
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M12 4a4 4 0 110 8 4 4 0 010-8zm0 10c5 0 8 2.5 8 6H4c0-3.5 3-6 8-6z" />
-          </svg>
-        </button>
-      </div>
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="AccessFix home">
+      <img class="brand-mark" src="/logo-mark.png" width="456" height="420" alt="">
+      <img class="brand-wordmark" src="/logo-wordmark.png" width="738" height="192" alt="AccessFix">
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#scan">Scan</a>
+      <a class="button nav-cta" href="#scan">Scan a site</a>
+      <button
+        id="account-button"
+        class="account-button"
+        type="button"
+        aria-label="Account"
+        aria-haspopup="dialog"
+        aria-controls="account-dialog"
+        title="Account"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M12 4a4 4 0 110 8 4 4 0 010-8zm0 10c5 0 8 2.5 8 6H4c0-3.5 3-6 8-6z" />
+        </svg>
+      </button>
     </nav>
   </div>
 </header>
 
 <main id="main">
-  <div class="container hero" id="top">
-    <p class="micro">Local accessibility review</p>
-    <h1>Find it. Fix it. Verify it.</h1>
-    <p class="lead">Point AccessFix at a running site. It finds WCAG problems, edits the source code and checks every fix, so you can review a pull request instead of a spreadsheet.</p>
-  </div>
-
-  <section class="ticker" aria-label="Latest run">
-    <div class="container ticker-grid">
-      <div>
-        <span class="micro">Pages scanned</span>
-        <strong id="metric-pages">—</strong>
-      </div>
-      <div>
-        <span class="micro">Problems found</span>
-        <strong id="metric-problems">—</strong>
-      </div>
-      <div>
-        <span class="micro">Edits planned</span>
-        <strong id="metric-edits">—</strong>
-      </div>
-      <div>
-        <span class="micro">AI calls</span>
-        <strong id="metric-calls">0</strong>
+  <section class="hero container" id="top" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title"><span>Find it.</span> <span>Fix it.</span> <span>Verify it.</span></h1>
+      <div class="hero-side">
+        <p class="hero-intro">Point AccessFix at a running site. It finds WCAG problems, edits the source code and checks every fix, so you can review a pull request instead of a spreadsheet.</p>
+        <div class="hero-actions">
+          <a class="button" href="#scan">Find problems</a>
+        </div>
       </div>
     </div>
+
+    <section id="scan" class="scan-panel" aria-labelledby="scan-title">
+      <div class="scan-card">
+        <div class="card-head">
+          <h2 id="scan-title">Scan a site</h2>
+          <span class="micro">Free · no AI · no changes</span>
+        </div>
+        <form id="find-form">
+          <div class="fields">
+            <label>Site address <input name="url" type="url" required value="http://localhost:5173"></label>
+            <label>Source folder <input name="repo" required value="./demo-site" spellcheck="false"></label>
+          </div>
+          <label class="check"><input name="crawl" type="checkbox" checked> Check every page, not just this one</label>
+          <div class="form-actions">
+            <button id="find" class="button button-primary">Find problems</button>
+          </div>
+        </form>
+      </div>
+    </section>
   </section>
 
   <div class="container workspace">
-    <div id="no-key" class="notice" role="status" hidden>
-      <span class="micro">API key</span>
-      <p>No API key saved. You can scan for problems for free; use the account button in the top right to add your Anthropic key and fix them.</p>
-    </div>
-
-    <section id="scan" class="card" aria-labelledby="scan-title">
-      <div class="card-head">
-        <h2 id="scan-title">Scan a site</h2>
-        <span class="micro">Free · no AI · no changes</span>
-      </div>
-      <form id="find-form">
-        <div class="fields">
-          <label>Site address <input name="url" type="url" required value="http://localhost:5173"></label>
-          <label>Source folder <input name="repo" required value="./demo-site" spellcheck="false"></label>
-        </div>
-        <label class="check"><input name="crawl" type="checkbox" checked> Check every page, not just this one</label>
-        <div class="form-actions">
-          <button id="find" class="button button-primary">Find problems</button>
-          <span class="hint">Free: no AI, no changes</span>
-        </div>
-      </form>
-    </section>
-
     <p id="message" class="message" role="status"></p>
 
     <section id="found" class="card" aria-labelledby="found-title" hidden>
@@ -152,7 +128,7 @@
     <label for="api-key">API key</label>
     <input id="api-key" name="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
     <div class="form-actions">
-      <button type="submit" class="button button-outline">Save key</button>
+      <button type="submit" class="button button-primary">Save key</button>
       <button type="button" id="clear-key" class="button button-ghost" hidden>Remove key</button>
     </div>
     <p id="account-message" class="hint" role="status"></p>
@@ -160,9 +136,16 @@
 </dialog>
 
 <footer class="site-footer">
-  <div class="container footer-inner">
-    <span class="micro">AccessFix</span>
-    <span class="micro">Local accessibility review · Files stay on this computer</span>
+  <div class="footer-inner">
+    <a class="brand footer-brand" href="#top" aria-label="AccessFix home">
+      <img class="brand-mark" src="/logo-mark.png" width="456" height="420" alt="">
+      <img class="brand-wordmark" src="/logo-wordmark.png" width="738" height="192" alt="AccessFix">
+    </a>
+    <p class="footer-tagline">Local accessibility review.</p>
+    <div class="footer-links">
+      <a href="#scan">Scan</a>
+    </div>
+    <span class="footer-copy">© 2026 AccessFix</span>
   </div>
 </footer>
 </body>

@@ -12,7 +12,9 @@
     "demo": "npm run dev --workspace demo-site",
     "ui": "npm run ui --workspace agent",
     "fix": "npm run start --workspace agent --",
-    "test": "npm run test --workspace agent"
+    "test": "npm run test --workspace agent",
+    "data": "tsx training/build_data.ts",
+    "eval:local": "tsx training/evaluate.ts"
   },
   "engines": {
     "node": ">=22.19"

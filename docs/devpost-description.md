@@ -14,8 +14,8 @@ source code, verifies every fix and opens a GitHub pull request for a person to 
 - Fixes seven types of issue: missing image descriptions, unnamed buttons, links, form fields and
   dropdowns, and missing page language and title
 - Shows what a screen reader gets from each element, before and after
-- Runs from a local web page or from the command line: searching is free, and the page shows how many
-  AI calls the fixes need before you start
+- Runs from a local web page or from the command line: searching uses no AI, and the page shows how many
+  model calls the fixes need before you start
 - Crawls a whole site and fixes all its pages in one run
 - Produces a visual report with scores, screenshots and code changes
 - Fails a pull request that introduces new accessibility problems
@@ -24,8 +24,9 @@ Color contrast and other findings are reported, not changed.
 
 ## How we built it
 TypeScript and Node. Playwright, axe-core and Lighthouse scan the site; a small Vite plugin maps each
-element to its source line; Claude writes the fix, looking at a screenshot for images. Finding and
-verifying problems uses no AI, so the check never relies on the model's own opinion.
+element to its source line; a fine-tuned Qwen3.5-9B model running locally with Ollama writes the fix,
+looking at a screenshot for images. Finding and verifying problems uses no AI, so the check never
+relies on the model's own opinion. An Anthropic API key can be selected instead.
 The web page runs on the developer's computer, next to the source code, and starts the same agent as the
 command line. We test the page and the report with axe too.
 We developed the project with Claude Code.
@@ -35,9 +36,9 @@ Mapping what the browser shows back to the code; telling identical elements apar
 broken page for a fixed one; restoring the source files even when a run is interrupted.
 
 ## Accomplishments
-On our three-page demo shop, with the real model, AccessFix fixed and verified 37 of 37 issues with 14
-code edits, for about 8 cents, and raised the Lighthouse accessibility score from 60 to 96. On a second,
-plain HTML site it fixed 9 of 9 and went from 66 to 100.
+On our three-page demo shop, with the fine-tuned local model, AccessFix fixed and verified 37 of 37
+issues with 14 code edits, without a cloud API key, and raised the Lighthouse accessibility score from
+60 to 96. On a second, plain HTML site it fixed 9 of 9 and went from 66 to 100.
 
 ## What we learned
 An automatic fix is only useful if it is verified, and passing a check is not the same as being

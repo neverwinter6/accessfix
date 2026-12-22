@@ -1,9 +1,24 @@
 // The same results as a single web page, with screenshots and the diff.
 // No scripts: the report is plain HTML and CSS, and it passes axe itself.
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import type { RunSummary, Violation } from "../types.js";
 import { passedIds, type ReportExtras } from "./report.js";
 
 export type PageShots = { url: string; before: Buffer; after?: Buffer };
+
+// The report is also opened straight from out/report.html, so keep its fonts
+// with it instead of guessing that the browser has the same ones installed.
+const fontCss = [
+  ["Inter", "normal", "inter.woff2"],
+  ["EB Garamond", "normal", "eb-garamond.woff2"],
+  ["EB Garamond", "italic", "eb-garamond-italic.woff2"],
+]
+  .map(([family, style, file]) => {
+    const data = readFileSync(fileURLToPath(new URL(`../ui/${file}`, import.meta.url))).toString("base64");
+    return `@font-face { font-family: "${family}"; font-style: ${style}; font-weight: 400; font-display: swap; src: url(data:font/woff2;base64,${data}) format("woff2"); }`;
+  })
+  .join("\n");
 
 // Everything shown comes from the scanned site or the model: never trust it as HTML.
 const escape = (text: string) =>
@@ -80,35 +95,53 @@ ${found.map(card).join("\n")}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AccessFix report</title>
 <style>
-:root { color-scheme: light dark; --bg: #f6f7f9; --card: #fff; --text: #16181d; --soft: #4a5160; --line: #d8dce3;
-  --ok: #0f6b39; --todo: #94400a; --add: #e2f5e9; --del: #fde6e6; }
+${fontCss}
+:root { color-scheme: light; --paper: #f7f7f4; --bone: #f2f1ed; --linen: #e6e5e0; --ink: #26251e; --ash: #66655f;
+  --line: #26251e1a; --ember: #b93a00; --err: #a3161a; --add: #e7ebd9; --del: #f2e2dc;
+  --font: "Inter", system-ui, sans-serif; --serif: "EB Garamond", Georgia, serif; --mono: ui-monospace, Menlo, Consolas, monospace; }
+:root[data-theme="dark"] { color-scheme: dark; --paper: #1b1a17; --bone: #22211d; --linen: #2d2b26; --ink: #f0ede3; --ash: #a8a59c;
+  --line: #f0ede31a; --ember: #ff8a4c; --err: #ff8f8f; --add: #283226; --del: #3a2420; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #101216; --card: #191c22; --text: #eceef2; --soft: #b4bbc8; --line: #333945;
-    --ok: #6fd39b; --todo: #ffb37a; --add: #143524; --del: #451d20; }
+  :root:not([data-theme]) { color-scheme: dark; --paper: #1b1a17; --bone: #22211d; --linen: #2d2b26; --ink: #f0ede3; --ash: #a8a59c;
+    --line: #f0ede31a; --ember: #ff8a4c; --err: #ff8f8f; --add: #283226; --del: #3a2420; }
 }
-body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 1040px; padding: 32px 20px; color: var(--text); background: var(--bg); }
-h1 { margin: 0; font-size: 32px; } h2 { margin: 40px 0 12px; } h3 small, .head .tag, .where, small { color: var(--soft); font-weight: 400; }
-.url { color: var(--soft); margin: 0 0 24px; overflow-wrap: anywhere; }
+* { box-sizing: border-box; }
+body { font: 400 16px/1.6 var(--font); margin: 0 auto; max-width: 1040px; padding: 48px 24px 80px; color: var(--ink); background: var(--paper); font-feature-settings: "ss01"; }
+::selection { background: #8bc4f8; }
+h1, h2, h3, strong, summary { font-weight: 400; }
+h1 { margin: 0 0 8px; font-size: clamp(40px, 6vw, 64px); letter-spacing: -0.03em; line-height: 1.1; }
+h2 { margin: 48px 0 16px; font-size: 36px; letter-spacing: -0.02em; line-height: 1.2; }
+h3 { margin: 32px 0 12px; font-size: 22px; letter-spacing: -0.005em; line-height: 1.3; }
+h3 small, .head .tag, .where, small { color: var(--ash); font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+.url { margin: 0 0 32px; color: var(--ash); font-family: var(--serif); font-size: 19px; line-height: 1.45; overflow-wrap: anywhere; }
 .stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
-.stat { display: flex; flex-direction: column-reverse; flex: 1 1 200px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
-.stat dt { color: var(--soft); } .stat dd { margin: 0; font-size: 36px; font-weight: 700; }
-.bar { height: 10px; margin-top: 12px; border-radius: 5px; background: var(--line); overflow: hidden; }
-.bar div { height: 100%; background: var(--ok); }
+.stat { display: flex; flex-direction: column-reverse; flex: 1 1 200px; padding: 20px; background: var(--bone); border: 1px solid var(--line); border-radius: 4px; }
+.stat dt { color: var(--ash); font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+.stat dd { margin: 0; font-size: 36px; font-weight: 400; line-height: 1.1; }
+.bar { height: 8px; margin-top: 20px; border-radius: 4px; background: var(--linen); overflow: hidden; }
+.bar div { height: 100%; background: var(--ink); }
 .cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
-.card { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--todo); border-radius: 10px; padding: 4px 16px; min-width: 0; }
-.card.ok { border-left-color: var(--ok); } .card.skip { border-left-color: var(--line); }
-.head .result { float: right; font-weight: 700; color: var(--todo); } .ok .head .result { color: var(--ok); } .skip .head .result { color: var(--soft); }
+.card { min-width: 0; padding: 16px 20px; background: var(--bone); border: 1px solid var(--line); border-left: 4px solid var(--ember); border-radius: 4px; }
+.card.ok { border-left-color: var(--ink); } .card.skip { border-left-color: var(--ash); }
+.card > p { margin: 8px 0 0; }
+.card > p.head { margin-top: 0; }
+.card p:not(.head):not(.heard):not(.where) { font-family: var(--serif); font-size: 19px; line-height: 1.45; }
+.head .result { float: right; color: var(--ember); font-weight: 400; }
+.ok .head .result { color: var(--ink); } .skip .head .result { color: var(--ash); }
 .heard { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow-wrap: anywhere; }
-.heard span { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; } .heard small { display: block; }
-.where { overflow-wrap: anywhere; font-size: 14px; }
+.heard span { padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
+.heard small { display: block; margin-bottom: 4px; }
+.where { margin-top: 8px; overflow-wrap: anywhere; }
+.where code { padding: 2px 6px; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; font-family: var(--mono); font-size: 12px; }
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-figure { margin: 0; } figcaption { font-weight: 700; margin-bottom: 4px; }
-.frame { max-height: 480px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
+figure { margin: 0; } figcaption { margin-bottom: 8px; font-size: 14px; }
+.frame { max-height: 480px; overflow-y: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
 .frame img { display: block; width: 100%; }
-details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; margin-bottom: 8px; }
-summary { cursor: pointer; font-weight: 700; overflow-wrap: anywhere; }
-pre { overflow-x: auto; font-size: 13px; } .add { background: var(--add); } .del { background: var(--del); }
-.warning { border: 2px solid var(--todo); border-radius: 10px; padding: 12px 16px; color: var(--todo); }
+details { margin-bottom: 8px; padding: 12px 16px; background: var(--bone); border: 1px solid var(--line); border-radius: 4px; }
+summary { cursor: pointer; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+pre { margin: 12px 0 0; padding: 16px; overflow-x: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+.add { background: var(--add); } .del { background: var(--del); }
+.warning { padding: 12px 16px; color: var(--ember); background: var(--paper); border: 1px solid var(--ember); border-radius: 4px; }
 @media print {
   body { max-width: none; padding: 0; }
   .card, .stat, figure { break-inside: avoid; } h2, h3 { break-after: avoid; }

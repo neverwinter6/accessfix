@@ -8,10 +8,11 @@ import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { findIssues } from "../dry-run.js";
+import { localModelStatus, provider } from "../fixer/model.js";
 import { planEdits } from "../plan.js";
 import { findPages } from "../scanner/crawl.js";
 import type { Violation } from "../types.js";
-import { saveApiKey } from "./account.js";
+import { saveApiKey, saveProvider } from "./account.js";
 import { cliArgs, isLocalRequest, readTarget, type Target } from "./request.js";
 
 const PORT = Number(process.env.ACCESSFIX_UI_PORT ?? 4400);
@@ -25,6 +26,7 @@ const outDir = resolve(cwd, "out");
 const FILES: Record<string, { path: string; type: string }> = {
   "/": { path: here("./index.html"), type: "text/html" },
   "/app.js": { path: here("./app.js"), type: "text/javascript" },
+  "/theme.js": { path: here("./theme.js"), type: "text/javascript" },
   "/style.css": { path: here("./style.css"), type: "text/css" },
   "/inter.woff2": { path: here("./inter.woff2"), type: "font/woff2" },
   "/eb-garamond.woff2": { path: here("./eb-garamond.woff2"), type: "font/woff2" },
@@ -32,7 +34,8 @@ const FILES: Record<string, { path: string; type: string }> = {
   "/logo-mark.png": { path: here("./logo-mark.png"), type: "image/png" },
   "/logo-wordmark.png": { path: here("./logo-wordmark.png"), type: "image/png" },
   "/favicon.png": { path: here("./favicon.png"), type: "image/png" },
-  "/report": { path: join(outDir, "report.html"), type: "text/html" },
+  "/startup-light.webp": { path: here("./startup-light.webp"), type: "image/webp" },
+  "/startup-dark.webp": { path: here("./startup-dark.webp"), type: "image/webp" },
 };
 
 // Two runs at once would edit the same files.
@@ -108,33 +111,60 @@ const server = createServer(async (request, response) => {
   const path = new URL(request.url ?? "/", "http://localhost").pathname;
 
   if (request.method === "GET") {
-    if (path === "/api/status") return json(response, 200, { busy, hasKey: Boolean(process.env.ANTHROPIC_API_KEY) });
+    if (path === "/api/status") {
+      const local = await localModelStatus();
+      return json(response, 200, {
+        busy,
+        provider: provider(),
+        hasKey: Boolean(process.env.ANTHROPIC_API_KEY),
+        local,
+      });
+    }
+    if (path === "/report") {
+      const content = await readFile(join(outDir, "report.html"), "utf8").catch(() => undefined);
+      if (!content) return json(response, 404, { error: "Not found" });
+      const theme = new URL(request.url ?? "/", "http://localhost").searchParams.get("theme") === "dark" ? "dark" : "light";
+      const themed = content.replace(/<html(\s[^>]*)?>/i, (_match, attrs = "") => `<html${attrs} data-theme="${theme}">`);
+      return response
+        .writeHead(200, {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'none'",
+        })
+        .end(themed);
+    }
     const file = FILES[path];
     const content = file && (await readFile(file.path).catch(() => undefined));
     if (!content) return json(response, 404, { error: "Not found" });
     return response
       .writeHead(200, {
-        "content-type": `${file.type}; charset=utf-8`,
+        "content-type": file.type.startsWith("text/") ? `${file.type}; charset=utf-8` : file.type,
         "cache-control": "no-store",
-        "content-security-policy": `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src ${path === "/report" ? "'none'" : "'self'"}`,
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'",
       })
       .end(content);
   }
 
-  if (path === "/api/stop") {
-    agent?.kill("SIGINT");
-    return json(response, 200, {});
-  }
-  if (path === "/api/account") {
+  if (path === "/api/settings") {
     try {
-      const body = JSON.parse(await readText(request)) as { apiKey?: unknown };
-      if (typeof body.apiKey !== "string") throw new Error("The API key must be text.");
-      const apiKey = body.apiKey.trim();
-      if (/[\r\n]/.test(apiKey)) throw new Error("The API key must be on one line.");
-      return json(response, 200, { hasKey: await saveApiKey(envFile, apiKey) });
+      const body = JSON.parse(await readText(request)) as { provider?: unknown; apiKey?: unknown } | null;
+      if (!body || typeof body !== "object") throw new Error("Invalid settings.");
+      if (body.provider !== undefined && body.provider !== "anthropic" && body.provider !== "ollama") {
+        throw new Error("Choose open models or an API key.");
+      }
+      if (body.apiKey !== undefined && typeof body.apiKey !== "string") throw new Error("The API key must be text.");
+      const apiKey = typeof body.apiKey === "string" ? body.apiKey.trim() : undefined;
+      if (apiKey && /[\r\n]/.test(apiKey)) throw new Error("The API key must be on one line.");
+      if (body.provider !== undefined) await saveProvider(envFile, body.provider);
+      if (apiKey !== undefined) await saveApiKey(envFile, apiKey);
+      return json(response, 200, { provider: provider(), hasKey: Boolean(process.env.ANTHROPIC_API_KEY) });
     } catch (error) {
       return json(response, 400, { error: (error as Error).message });
     }
+  }
+  if (path === "/api/stop") {
+    agent?.kill("SIGINT");
+    return json(response, 200, {});
   }
   if (path !== "/api/find" && path !== "/api/fix") return json(response, 404, { error: "Not found" });
   if (busy) return json(response, 409, { error: "AccessFix is already working. Wait for it to finish." });

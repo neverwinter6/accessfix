@@ -5,11 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AccessFix</title>
 <link rel="icon" type="image/png" href="/favicon.png">
+<script src="/theme.js"></script>
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+
+<div id="startup" class="startup" aria-hidden="true">
+  <img class="startup-light" src="/startup-light.webp" width="480" height="427" alt="">
+  <img class="startup-dark" src="/startup-dark.webp" width="480" height="427" alt="">
+</div>
 
 <header class="site-header">
   <div class="header-inner">
@@ -17,23 +23,19 @@
       <img class="brand-mark" src="/logo-mark.png" width="456" height="420" alt="">
       <img class="brand-wordmark" src="/logo-wordmark.png" width="738" height="192" alt="AccessFix">
     </a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="#scan">Scan</a>
-      <a class="button nav-cta" href="#scan">Scan a site</a>
-      <button
-        id="account-button"
-        class="account-button"
-        type="button"
-        aria-label="Account"
-        aria-haspopup="dialog"
-        aria-controls="account-dialog"
-        title="Account"
-      >
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <path d="M12 4a4 4 0 110 8 4 4 0 010-8zm0 10c5 0 8 2.5 8 6H4c0-3.5 3-6 8-6z" />
-        </svg>
-      </button>
-    </nav>
+    <button
+      id="account-button"
+      class="account-button"
+      type="button"
+      aria-label="Account and settings"
+      aria-haspopup="dialog"
+      aria-controls="account-dialog"
+      title="Account and settings"
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M12 4a4 4 0 110 8 4 4 0 010-8zm0 10c5 0 8 2.5 8 6H4c0-3.5 3-6 8-6z" />
+      </svg>
+    </button>
   </div>
 </header>
 
@@ -43,9 +45,6 @@
       <h1 id="hero-title"><span>Find it.</span> <span>Fix it.</span> <span>Verify it.</span></h1>
       <div class="hero-side">
         <p class="hero-intro">Point AccessFix at a running site. It finds WCAG problems, edits the source code and checks every fix, so you can review a pull request instead of a spreadsheet.</p>
-        <div class="hero-actions">
-          <a class="button" href="#scan">Find problems</a>
-        </div>
       </div>
     </div>
 
@@ -53,7 +52,6 @@
       <div class="scan-card">
         <div class="card-head">
           <h2 id="scan-title">Scan a site</h2>
-          <span class="micro">Free · no AI · no changes</span>
         </div>
         <form id="find-form">
           <div class="fields">
@@ -107,32 +105,78 @@
     <section id="result" aria-labelledby="result-title" hidden>
       <div class="result-head">
         <h2 id="result-title">Report</h2>
-        <a href="/report" target="_blank" rel="noopener">Open in a new tab</a>
+        <a id="open-report" href="/report" target="_blank" rel="noopener">Open in a new tab</a>
       </div>
       <iframe id="report" title="AccessFix report"></iframe>
     </section>
   </div>
 </main>
 
-<dialog id="account-dialog" class="account-dialog account" aria-labelledby="account-title">
+<dialog id="account-dialog" class="account-dialog" aria-labelledby="account-title">
   <div class="dialog-head">
     <div>
-      <p class="micro">Settings</p>
-      <h2 id="account-title">Account</h2>
+      <p class="micro">AccessFix</p>
+      <h2 id="account-title">Account &amp; settings</h2>
     </div>
     <button id="close-account" type="button" class="button button-ghost">Close</button>
   </div>
-  <p id="key-state" class="key-state">Checking API key…</p>
-  <p class="hint">Stored in <code>.env</code> on this computer. Sent only to Anthropic when you run a fix.</p>
-  <form id="account-form">
-    <label for="api-key">API key</label>
-    <input id="api-key" name="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
-    <div class="form-actions">
-      <button type="submit" class="button button-primary">Save key</button>
-      <button type="button" id="clear-key" class="button button-ghost" hidden>Remove key</button>
+
+  <fieldset class="provider-block">
+    <legend class="micro">Model source</legend>
+    <div class="provider-options">
+      <label class="provider-option">
+        <input id="provider-ollama" type="radio" name="provider" value="ollama" checked>
+        <span>Open models <span class="provider-note">Ollama, on this computer</span></span>
+      </label>
+      <label class="provider-option">
+        <input id="provider-anthropic" type="radio" name="provider" value="anthropic">
+        <span>Anthropic API key <span class="provider-note">Claude, billed to your account</span></span>
+      </label>
     </div>
-    <p id="account-message" class="hint" role="status"></p>
-  </form>
+    <p id="settings-message" class="hint" role="status"></p>
+  </fieldset>
+
+  <section id="local-panel" class="settings-group" aria-labelledby="model-title">
+    <h3 id="model-title">Local model</h3>
+    <p id="model-state" class="setting-status">Checking Ollama…</p>
+    <p id="model-detail" class="hint"></p>
+    <p id="model-error" class="hint"></p>
+  </section>
+
+  <section id="api-panel" class="settings-group" aria-labelledby="api-title" hidden>
+    <h3 id="api-title">Anthropic API key</h3>
+    <p id="key-state" class="key-state">Checking API key…</p>
+    <p class="hint">Stored in <code>.env</code> on this computer. Sent only to Anthropic when you run a fix.</p>
+    <form id="account-form">
+      <label for="api-key">API key</label>
+      <input id="api-key" name="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
+      <div class="form-actions">
+        <button type="submit" class="button button-primary">Save key</button>
+        <button type="button" id="clear-key" class="button button-ghost" hidden>Remove key</button>
+      </div>
+      <p id="account-message" class="hint" role="status"></p>
+    </form>
+  </section>
+
+  <section class="settings-group" aria-labelledby="settings-title">
+    <h3 id="settings-title">Settings</h3>
+    <div class="setting-row">
+      <div>
+        <span class="setting-name">Dark mode</span>
+        <p class="hint">Switch the interface and report to the dark palette.</p>
+      </div>
+      <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle"
+        role="switch"
+        aria-checked="false"
+        aria-label="Dark mode"
+      >
+        <span class="theme-toggle-thumb" aria-hidden="true"></span>
+      </button>
+    </div>
+  </section>
 </dialog>
 
 <footer class="site-footer">
@@ -142,9 +186,6 @@
       <img class="brand-wordmark" src="/logo-wordmark.png" width="738" height="192" alt="AccessFix">
     </a>
     <p class="footer-tagline">Local accessibility review.</p>
-    <div class="footer-links">
-      <a href="#scan">Scan</a>
-    </div>
     <span class="footer-copy">© 2026 AccessFix</span>
   </div>
 </footer>

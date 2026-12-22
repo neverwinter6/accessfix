@@ -1,0 +1,343 @@
+[
+  {
+    "name": "demo-home",
+    "url": "http://localhost:5173/",
+    "repo": "demo-site",
+    "pageText": "Skip to content\nCoffee\nOur story\nVisit\nShop coffee\n\nA coffee roastery on Via del Caffè\n\nCoffee that tastes like where it's from.\n\nSmall-batch beans from farms we visit, roasted every Monday and on your doorstep within 48 hours.\n\nShop this week's roasts\nVisit the roastery\n\nFree shipping over €35 · Roasted to order · Compostable bags\n\nThree cups, one table.\nWhere\nVia del Caffè 14, Roma\nHours\nMon–Fri 8–18 · Sat–Sun 9–16\nRoasting\nSmall batches every Monday\nShipping\nFree over €35, sent within 48 h\n\nFresh off the roaster\n\nThis week's roasts\n\nTwo single origins, roasted in small batches and shipped within 48 hours.\n\nLIGHT ROAST\n\nGEDEO, ETHIOPIA\n\nEthiopia Yirgacheffe\n\nJasmine · Bergamot · Peach\n\n€12 / 250 g\n\nMEDIUM ROAST\n\nHUILA, COLOMBIA\n\nColombia Huila\n\nRed apple · Caramel · Cocoa\n\n€11 / 250 g\n\nThe bar, just before opening.\n\nHow the room got this way\n\nRoasted in small batches, never rushed.\n\nWe buy green coffee from nine farms across Ethiopia, Colombia and Peru. Every lot is cupped before it reaches the roaster, then roasted in 12 kg batches to bring out the sweetness and clarity we look for.\n\nWe roast on Mondays, rest the beans for two days and ship on Wednesdays. If you order before Sunday evening, your coffee is on its way the same week.\n\n“The best cup is the one you share.”\n\n— Bean & Leaf, on the wall by the roaster\nVisit the roastery\n\nThe Bean & Leaf letter\n\nA little coffee in your inbox.\n\nBrew guides, new arrivals and the occasional recipe — written by the people who roast you",
+    "violations": [
+      {
+        "id": "v-001",
+        "rule": "button-name",
+        "impact": "critical",
+        "page": "http://localhost:5173/",
+        "selector": "button[data-src=\"src\\\\components\\\\Header.tsx:18\"]",
+        "html": "<button data-src=\"src\\components\\Header.tsx:18\" type=\"button\"><svg data-src=\"src\\components\\icons.tsx:3\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\"><path data-src=\"src\\components\\icons.tsx:4\" d=\"M10 4a6 6 0 104 10.5l5 5 1.5-1.5-5-5A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z\"></path></svg></button>",
+        "source": {
+          "file": "src/components/Header.tsx",
+          "line": 18
+        }
+      },
+      {
+        "id": "v-002",
+        "rule": "button-name",
+        "impact": "critical",
+        "page": "http://localhost:5173/",
+        "selector": "article:nth-child(1) > .product-body[data-src=\"src\\\\components\\\\Products.tsx:45\"] > .product-foot[data-src=\"src\\\\components\\\\Products.tsx:49\"] > .plus-button[data-src=\"src\\\\components\\\\Products.tsx:53\"][type=\"button\"]",
+        "html": "<button data-src=\"src\\components\\Products.tsx:53\" type=\"button\" class=\"plus-button\"><svg data-src=\"src\\components\\icons.tsx:27\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\"><path data-src=\"src\\components\\icons.tsx:28\" d=\"M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z\"></path></svg></button>",
+        "source": {
+          "file": "src/components/Products.tsx",
+          "line": 53
+        }
+      },
+      {
+        "id": "v-003",
+        "rule": "button-name",
+        "impact": "critical",
+        "page": "http://localhost:5173/",
+        "selector": ".product-card-dark > .product-body[data-src=\"src\\\\components\\\\Products.tsx:45\"] > .product-foot[data-src=\"src\\\\components\\\\Products.tsx:49\"] > .plus-button[data-src=\"src\\\\components\\\\Products.tsx:53\"][type=\"button\"]",
+        "html": "<button data-src=\"src\\components\\Products.tsx:53\" type=\"button\" class=\"plus-button\"><svg data-src=\"src\\components\\icons.tsx:27\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\"><path data-src=\"src\\components\\icons.tsx:28\" d=\"M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z\"></path></svg></button>",
+        "source": {
+          "file": "src/components/Products.tsx",
+          "line": 53
+        }
+      },
+      {
+        "id": "v-004",
+        "rule": "document-title",
+        "impact": "serious",
+        "page": "http://localhost:5173/",
+        "selector": "html",
+        "html": "<html><head>\n    <script type=\"module\">import { injectIntoGlobalHook } from \"/@react-refresh\";\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () => {};\nwindow.$RefreshSig$ = () => (type) => type;</script>\n\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <style type=\"text/css\" data-vite-dev-id=\"C:/Users/Fabrizio/Downloads/accessfix/demo-site/src/styles.css\">@font-face {\r\n  font-family: \"Instrument Sans\";\r\n  font-style: normal;\r\n  font-weight: 100 900;\r\n  font-display: swap;\r\n  src: url(\"/fonts/instrument-sans.woff2\") format(\"woff2\");\r\n}\r\n\r\n:root {\r\n  --ink: #2b1a12;\r\n  --cream: #fbf0e6;\r\n  --paper: #fffdfb;\r\n  --sand: #eadcc8;\r\n  --sand-deep: #dfcbb1;\r\n  --rust: #a33f1b;\r\n  --rust-dark: #853212;\r\n  --green: #3f4a3b;\r\n  --footer: #2e1c10;\r\n  --muted: #6f5645;\r\n  --muted-dark: #cdbba6;\r\n  --line: rgba(43, 26, 18, 0.12);\r\n  --max-width: 1200px;\r\n}\r\n\r\n* {\r\n  box-sizing: border-box;\r\n}\r\n\r\nhtml {\r\n  scroll-behavior: smooth;\r\n}\r\n\r\nbody {\r\n  margin: 0;\r\n  font-family: \"Instrument Sans\", system-ui, -apple-system, sans-serif;\r\n  color: var(--ink);\r\n  background: var(--cream);\r\n  line-height: 1.5;\r\n  -webkit-font-smoothing: antialiased;\r\n}\r\n\r\nimg {\r\n  display: block;\r\n  max-width: 100%;\r\n  height: auto;\r\n}\r\n\r\na {\r\n  color: inherit;\r\n}\r\n\r\nbutton,\r\ninput,\r\nselect,\r\ntextarea {\r\n  font: inherit;\r\n}\r\n\r\nbutton {\r\n  cursor: pointer;\r\n}\r\n\r\n:focus-visible {\r\n  outline: 3px solid var(--rust);\r\n  outline-offset: 3px;\r\n}\r\n\r\nh1,\r\nh2,\r\nh3 {\r\n  font-family: \"Instrument Sans\", system-ui, sans-serif;\r\n  font-weight: 700;\r\n  color: var(--ink);\r\n}\r\n\r\n.skip-link {\r\n  position: absolute;\r\n  left: 16px;\r\n  top: -80px;\r\n  z-index: 100;\r\n  padding: 12px 18px;\r\n  background: var(--ink);\r\n  color: var(--cream);\r\n  border-radius: 10px;\r\n  text-decoration: none;\r\n  font-weight: 600;\r\n}\r\n\r\n.skip-link:focus {\r\n  top: 16px;\r\n}\r\n\r\n.site-header {\r\n  background: var(--cream);\r\n}\r\n\r\n.header-inner",
+        "source": {
+          "file": "index.html",
+          "line": 3
+        }
+      },
+      {
+        "id": "v-005",
+        "rule": "html-has-lang",
+        "impact": "serious",
+        "page": "http://localhost:5173/",
+        "selector": "html",
+        "html": "<html><head>\n    <script type=\"module\">import { injectIntoGlobalHook } from \"/@react-refresh\";\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () => {};\nwindow.$RefreshSig$ = () => (type) => type;</script>\n\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <style type=\"text/css\" data-vite-dev-id=\"C:/Users/Fabrizio/Downloads/accessfix/demo-site/src/styles.css\">@font-face {\r\n  font-family: \"Instrument Sans\";\r\n  font-style: normal;\r\n  font-weight: 100 900;\r\n  font-display: swap;\r\n  src: url(\"/fonts/instrument-sans.woff2\") format(\"woff2\");\r\n}\r\n\r\n:root {\r\n  --ink: #2b1a12;\r\n  --cream: #fbf0e6;\r\n  --paper: #fffdfb;\r\n  --sand: #eadcc8;\r\n  --sand-deep: #dfcbb1;\r\n  --rust: #a33f1b;\r\n  --rust-dark: #853212;\r\n  --green: #3f4a3b;\r\n  --footer: #2e1c10;\r\n  --muted: #6f5645;\r\n  --muted-dark: #cdbba6;\r\n  --line: rgba(43, 26, 18, 0.12);\r\n  --max-width: 1200px;\r\n}\r\n\r\n* {\r\n  box-sizing: border-box;\r\n}\r\n\r\nhtml {\r\n  scroll-behavior: smooth;\r\n}\r\n\r\nbody {\r\n  margin: 0;\r\n  font-family: \"Instrument Sans\", system-ui, -apple-system, sans-serif;\r\n  color: var(--ink);\r\n  background: var(--cream);\r\n  line-height: 1.5;\r\n  -webkit-font-smoothing: antialiased;\r\n}\r\n\r\nimg {\r\n  display: block;\r\n  max-width: 100%;\r\n  height: auto;\r\n}\r\n\r\na {\r\n  color: inherit;\r\n}\r\n\r\nbutton,\r\ninput,\r\nselect,\r\ntextarea {\r\n  font: inherit;\r\n}\r\n\r\nbutton {\r\n  cursor: pointer;\r\n}\r\n\r\n:focus-visible {\r\n  outline: 3px solid var(--rust);\r\n  outline-offset: 3px;\r\n}\r\n\r\nh1,\r\nh2,\r\nh3 {\r\n  font-family: \"Instrument Sans\", system-ui, sans-serif;\r\n  font-weight: 700;\r\n  color: var(--ink);\r\n}\r\n\r\n.skip-link {\r\n  position: absolute;\r\n  left: 16px;\r\n  top: -80px;\r\n  z-index: 100;\r\n  padding: 12px 18px;\r\n  background: var(--ink);\r\n  color: var(--cream);\r\n  border-radius: 10px;\r\n  text-decoration: none;\r\n  font-weight: 600;\r\n}\r\n\r\n.skip-link:focus {\r\n  top: 16px;\r\n}\r\n\r\n.site-header {\r\n  background: var(--cream);\r\n}\r\n\r\n.header-inner",
+        "source": {
+          "file": "index.html",
+          "line": 2
+        }
+      },
+      {
+        "id": "v-006",
+        "rule": "image-alt",
+        "impact": "critical",
+        "page": "http://localhost:5173/",
+        "selector": "img[data-src=\"src\\\\components\\\\Header.tsx:8\"]",
+        "html": "<img data-src=\"src\\components\\Header.tsx:8\" width=\"220\" height=\"44\" src=\"/logo.svg\">",
+        "screenshot": "images/demo-home-v-006.png",
+        "source": {
+          "file": "src/components/Header.tsx",
+          "line": 8
+        }
+      },
+      {
+        "id": "v-007",
+        "rule": "image-alt",
+        "impact": "critical",
+        "page": "http://localhost:5173/",
+        "selector": "img[data-src$=\"src\\\\App.tsx:29\"]",
+        "html": "<img data-src=\"src\\App.tsx:29\" width=\"1600\" height=\"1067\" src=\"/images/hero.jpg\">",
+        "screenshot": "images/demo-home-v-007.png",
+        "source": {
+          "file": "src/App.tsx",
+          "line": 29
+        }
+      },
+      {
+        "id": "v-008",
+        "rule": "image-alt",
+        "impact": "critical",
+        "page": "http://localhost:5173/",
+        "selector": "img[src$=\"ethiopia.jpg\"]",
+        "html": "<img data-src=\"src\\components\\Products.tsx:42\" width=\"900\" height=\"900\" src=\"/images/ethiopia.jpg\">",
+        "screenshot": "images/demo-home-v-008.png",
+        "source": {
+          "file": "src/components/Products.tsx",
+          "line": 42
+        }
+      },
+      {
+        "id": "v-009",
+        "rule": "image-alt",
+        "impact": "critical",
+        "page": "http://localhost:5173/",
+        "selector": "img[src$=\"colombia.jpg\"]",
+        "html": "<img data-src=\"src\\components\\Products.tsx:42\" width=\"900\" height=\"900\" src=\"/images/colombia.jpg\">",
+        "screenshot": "images/demo-home-v-009.png",
+        "source": {
+          "file": "src/components/Products.tsx",
+          "line": 42
+        }
+      },
+      {
+        "id": "v-010",
+        "rule": "label",
+        "impact": "critical",
+        "page": "http://localhost:5173/",
+        "selector": "input[data-src=\"src\\\\components\\\\Header.tsx:17\"]",
+        "html": "<input data-src=\"src\\components\\Header.tsx:17\" type=\"search\">",
+        "source": {
+          "file": "src/components/Header.tsx",
+          "line": 17
+        }
+      },
+      {
+        "id": "v-011",
+        "rule": "label",
+        "impact": "critical",
+        "page": "http://localhost:5173/",
+        "selector": "input[type=\"email\"]",
+        "html": "<input data-src=\"src\\components\\Newsletter.tsx:13\" type=\"email\" name=\"email\">",
+        "source": {
+          "file": "src/components/Newsletter.tsx",
+          "line": 13
+        }
+      },
+      {
+        "id": "v-012",
+        "rule": "link-name",
+        "impact": "serious",
+        "page": "http://localhost:5173/",
+        "selector": ".logo",
+        "html": "<a data-src=\"src\\components\\Header.tsx:7\" class=\"logo\" href=\"/\"><img data-src=\"src\\components\\Header.tsx:8\" width=\"220\" height=\"44\" src=\"/logo.svg\"></a>",
+        "source": {
+          "file": "src/components/Header.tsx",
+          "line": 7
+        }
+      },
+      {
+        "id": "v-013",
+        "rule": "link-name",
+        "impact": "serious",
+        "page": "http://localhost:5173/",
+        "selector": "a[data-src=\"src\\\\components\\\\Header.tsx:22\"]",
+        "html": "<a data-src=\"src\\components\\Header.tsx:22\" class=\"icon-link\" href=\"/account\"><svg data-src=\"src\\components\\icons.tsx:11\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\"><path data-src=\"src\\components\\icons.tsx:12\" d=\"M12 4a4 4 0 110 8 4 4 0 010-8zm0 10c5 0 8 2.5 8 6H4c0-3.500 3-6 8-6z\"></path></svg></a>",
+        "source": {
+          "file": "src/components/Header.tsx",
+          "line": 22
+        }
+      },
+      {
+        "id": "v-014",
+        "rule": "link-name",
+        "impact": "serious",
+        "page": "http://localhost:5173/",
+        "selector": "a[data-src=\"src\\\\components\\\\Header.tsx:25\"]",
+        "html": "<a data-src=\"src\\components\\Header.tsx:25\" class=\"icon-link\" href=\"/cart\"><svg data-src=\"src\\components\\icons.tsx:19\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\"><path data-src=\"src\\components\\icons.tsx:20\" d=\"M3 4h3l3 11h10l2-8H8M10 20a1.500 1.500 0 100-.01M18 20a1.500 1.500 0 100-.01\"></path></svg></a>",
+        "source": {
+          "file": "src/components/Header.tsx",
+          "line": 25
+        }
+      },
+      {
+        "id": "v-015",
+        "rule": "link-name",
+        "impact": "serious",
+        "page": "http://localhost:5173/",
+        "selector": "a[data-src=\"src\\\\components\\\\Footer.tsx:44\"]",
+        "html": "<a data-src=\"src\\components\\Footer.tsx:44\" href=\"https://example.com/photos\"><svg data-src=\"src\\components\\icons.tsx:35\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\"><path data-src=\"src\\components\\icons.tsx:36\" d=\"M4 7h4l2-2h4l2 2h4v12H4zm8 3a3 3 0 100 6 3 3 0 000-6z\"></path></svg></a>",
+        "source": {
+          "file": "src/components/Footer.tsx",
+          "line": 44
+        }
+      },
+      {
+        "id": "v-016",
+        "rule": "link-name",
+        "impact": "serious",
+        "page": "http://localhost:5173/",
+        "selector": "a[data-src=\"src\\\\components\\\\Footer.tsx:47\"]",
+        "html": "<a data-src=\"src\\components\\Footer.tsx:47\" href=\"https://example.com/chat\"><svg data-src=\"src\\components\\icons.tsx:43\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\"><path data-src=\"src\\components\\icons.tsx:44\" d=\"M4 4h16v12H9l-5 4z\"></path></svg></a>",
+        "source": {
+          "file": "src/components/Footer.tsx",
+          "line": 47
+        }
+      },
+      {
+        "id": "v-017",
+        "rule": "select-name",
+        "impact": "critical",
+        "page": "http://localhost:5173/",
+        "selector": "select",
+        "html": "<select data-src=\"src\\components\\Newsletter.tsx:14\" name=\"frequency\"><option data-src=\"src\\components\\Newsletter.tsx:15\">Monthly</option><option data-src=\"src\\components\\Newsletter.tsx:16\">Weekly</option></select>",
+        "source": {
+          "file": "src/components/Newsletter.tsx",
+          "line": 14
+        }
+      }
+    ]
+  },
+  {
+    "name": "library-index",
+    "url": "http://localhost:5174/index.html",
+    "repo": "agent/test/fixtures/static-site",
+    "pageText": " Contact\nBorrow something good\nDune +\nEmma +\n\nSearch the catalogue",
+    "violations": [
+      {
+        "id": "v-001",
+        "rule": "button-name",
+        "impact": "critical",
+        "page": "http://localhost:5174/index.html",
+        "selector": "li:nth-child(1) > button",
+        "html": "<button class=\"reserve\"><span aria-hidden=\"true\">+</span></button>",
+        "source": {
+          "file": "index.html",
+          "line": 17
+        }
+      },
+      {
+        "id": "v-002",
+        "rule": "button-name",
+        "impact": "critical",
+        "page": "http://localhost:5174/index.html",
+        "selector": "li:nth-child(2) > button",
+        "html": "<button class=\"reserve\"><span aria-hidden=\"true\">+</span></button>",
+        "source": {
+          "file": "index.html",
+          "line": 21
+        }
+      },
+      {
+        "id": "v-003",
+        "rule": "image-alt",
+        "impact": "critical",
+        "page": "http://localhost:5174/index.html",
+        "selector": "img",
+        "html": "<img src=\"/crest.svg\" width=\"48\" height=\"48\">",
+        "screenshot": "images/library-index-v-003.png",
+        "source": {
+          "file": "index.html",
+          "line": 9
+        }
+      },
+      {
+        "id": "v-004",
+        "rule": "label",
+        "impact": "critical",
+        "page": "http://localhost:5174/index.html",
+        "selector": "input",
+        "html": "<input type=\"text\" class=\"field\">",
+        "source": {
+          "file": "index.html",
+          "line": 25
+        }
+      },
+      {
+        "id": "v-005",
+        "rule": "link-name",
+        "impact": "serious",
+        "page": "http://localhost:5174/index.html",
+        "selector": ".brand",
+        "html": "<a href=\"/index.html\" class=\"brand\"><img src=\"/crest.svg\" width=\"48\" height=\"48\"></a>",
+        "source": {
+          "file": "index.html",
+          "line": 9
+        }
+      }
+    ]
+  },
+  {
+    "name": "library-contact",
+    "url": "http://localhost:5174/contact.html",
+    "repo": "agent/test/fixtures/static-site",
+    "pageText": "Write to the library\n\nYour message\n\n Send",
+    "violations": [
+      {
+        "id": "v-001",
+        "rule": "document-title",
+        "impact": "serious",
+        "page": "http://localhost:5174/contact.html",
+        "selector": "html",
+        "html": "<html><head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\">\n  </head>\n  <body>\n    <h1>Write to the library</h1>\n    <form>\n      <p>Your message</p>\n      <textarea class=\"field\" rows=\"4\"></textarea>\n      <button type=\"submit\">Send</button>\n    </form>\n    <a href=\"https://example.com/map\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><circle cx=\"12\" cy=\"12\" r=\"8\"></circle></svg></a>\n  \n\n</body></html>",
+        "source": {
+          "file": "contact.html",
+          "line": 3
+        }
+      },
+      {
+        "id": "v-002",
+        "rule": "html-has-lang",
+        "impact": "serious",
+        "page": "http://localhost:5174/contact.html",
+        "selector": "html",
+        "html": "<html><head>\n    <script type=\"module\" src=\"/@vite/client\"></script>\n\n    <meta charset=\"UTF-8\">\n  </head>\n  <body>\n    <h1>Write to the library</h1>\n    <form>\n      <p>Your message</p>\n      <textarea class=\"field\" rows=\"4\"></textarea>\n      <button type=\"submit\">Send</button>\n    </form>\n    <a href=\"https://example.com/map\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><circle cx=\"12\" cy=\"12\" r=\"8\"></circle></svg></a>\n  \n\n</body></html>",
+        "source": {
+          "file": "contact.html",
+          "line": 2
+        }
+      },
+      {
+        "id": "v-003",
+        "rule": "label",
+        "impact": "critical",
+        "page": "http://localhost:5174/contact.html",
+        "selector": "textarea",
+        "html": "<textarea class=\"field\" rows=\"4\"></textarea>",
+        "source": {
+          "file": "contact.html",
+          "line": 10
+        }
+      },
+      {
+        "id": "v-004",
+        "rule": "link-name",
+        "impact": "serious",
+        "page": "http://localhost:5174/contact.html",
+        "selector": "a",
+        "html": "<a href=\"https://example.com/map\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\"><circle cx=\"12\" cy=\"12\" r=\"8\"></circle></svg></a>",
+        "source": {
+          "file": "contact.html",
+          "line": 15
+        }
+      }
+    ]
+  }
+]

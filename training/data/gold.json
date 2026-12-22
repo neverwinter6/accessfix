@@ -1,0 +1,112 @@
+{
+  "demo-home|html-has-lang|index.html|2": {
+    "oldText": "<html>",
+    "newText": "<html lang=\"en\">",
+    "explanation": "Screen readers now know the page is in English, so they pronounce the content correctly."
+  },
+  "demo-home|document-title|index.html|3": {
+    "oldText": "<head>",
+    "newText": "<head>\n    <title>Bean &amp; Leaf | Coffee roasted in Rome</title>",
+    "explanation": "The browser tab and screen readers now announce that this is the Bean & Leaf coffee shop in Rome."
+  },
+  "demo-home|image-alt|src/components/Header.tsx|8": {
+    "oldText": "<img src=\"/logo.svg\" width=\"220\" height=\"44\" />",
+    "newText": "<img src=\"/logo.svg\" width=\"220\" height=\"44\" alt=\"Bean & Leaf\" />",
+    "explanation": "Screen reader users now hear the shop name instead of a generic image link."
+  },
+  "demo-home|label|src/components/Header.tsx|17": {
+    "oldText": "<input type=\"search\" />",
+    "newText": "<input type=\"search\" aria-label=\"Search coffee\" />",
+    "explanation": "People using a screen reader now hear that this field searches the coffee shop."
+  },
+  "demo-home|button-name|src/components/Header.tsx|18": {
+    "oldText": "<button type=\"button\">\n              <SearchIcon />",
+    "newText": "<button type=\"button\" aria-label=\"Search\">\n              <SearchIcon />",
+    "explanation": "Screen reader users now hear that this button runs the search."
+  },
+  "demo-home|link-name|src/components/Header.tsx|22": {
+    "oldText": "<a className=\"icon-link\" href=\"/account\">",
+    "newText": "<a className=\"icon-link\" href=\"/account\" aria-label=\"Account\">",
+    "explanation": "The icon-only account link now says where it goes."
+  },
+  "demo-home|link-name|src/components/Header.tsx|25": {
+    "oldText": "<a className=\"icon-link\" href=\"/cart\">",
+    "newText": "<a className=\"icon-link\" href=\"/cart\" aria-label=\"Shopping cart\">",
+    "explanation": "The icon-only cart link now says where it goes."
+  },
+  "demo-home|image-alt|src/App.tsx|29": {
+    "oldText": "<img src=\"/images/hero.jpg\" width=\"1600\" height=\"1067\" />",
+    "newText": "<img src=\"/images/hero.jpg\" width=\"1600\" height=\"1067\" alt=\"Three cups of coffee held together over a table\" />",
+    "explanation": "People who cannot see the photo now hear that it shows three cups of coffee being shared."
+  },
+  "demo-home|image-alt|src/components/Products.tsx|42": {
+    "oldText": "<img src={product.image} width=\"900\" height=\"900\" />",
+    "newText": "<img src={product.image} width=\"900\" height=\"900\" alt={`${product.name} coffee beans`} />",
+    "explanation": "Each product photo now names the coffee it shows, so shoppers using a screen reader know what is pictured."
+  },
+  "demo-home|button-name|src/components/Products.tsx|53": {
+    "oldText": "<button type=\"button\" className=\"plus-button\">",
+    "newText": "<button type=\"button\" className=\"plus-button\" aria-label={`Add ${product.name} to cart`}>",
+    "explanation": "Screen reader users now hear which coffee each plus button adds to the cart."
+  },
+  "demo-home|label|src/components/Newsletter.tsx|13": {
+    "oldText": "<input type=\"email\" name=\"email\" />",
+    "newText": "<input type=\"email\" name=\"email\" aria-label=\"Email address\" />",
+    "explanation": "People using a screen reader now hear that this field takes an email address."
+  },
+  "demo-home|select-name|src/components/Newsletter.tsx|14": {
+    "oldText": "<select name=\"frequency\">",
+    "newText": "<select name=\"frequency\" aria-label=\"Email frequency\">",
+    "explanation": "The menu now says it chooses how often the newsletter is sent."
+  },
+  "demo-home|link-name|src/components/Footer.tsx|44": {
+    "oldText": "<a href=\"https://example.com/photos\">",
+    "newText": "<a href=\"https://example.com/photos\" aria-label=\"Photo gallery\">",
+    "explanation": "The icon-only social link now says it opens the photo gallery."
+  },
+  "demo-home|link-name|src/components/Footer.tsx|47": {
+    "oldText": "<a href=\"https://example.com/chat\">",
+    "newText": "<a href=\"https://example.com/chat\" aria-label=\"Chat with us\">",
+    "explanation": "The icon-only social link now says it opens the chat."
+  },
+  "library-index|button-name|index.html|17": {
+    "oldText": "          Dune\n          <button class=\"reserve\"><span aria-hidden=\"true\">+</span></button>",
+    "newText": "          Dune\n          <button class=\"reserve\" aria-label=\"Reserve Dune\"><span aria-hidden=\"true\">+</span></button>",
+    "explanation": "Screen reader users now hear that this button reserves Dune."
+  },
+  "library-index|button-name|index.html|21": {
+    "oldText": "          Emma\n          <button class=\"reserve\"><span aria-hidden=\"true\">+</span></button>",
+    "newText": "          Emma\n          <button class=\"reserve\" aria-label=\"Reserve Emma\"><span aria-hidden=\"true\">+</span></button>",
+    "explanation": "Screen reader users now hear that this button reserves Emma."
+  },
+  "library-index|image-alt|index.html|9": {
+    "oldText": "<img src=\"/crest.svg\" width=\"48\" height=\"48\">",
+    "newText": "<img src=\"/crest.svg\" width=\"48\" height=\"48\" alt=\"Green Valley Library\">",
+    "explanation": "Screen reader users now hear the library name instead of a generic image link."
+  },
+  "library-index|label|index.html|25": {
+    "oldText": "<input type=\"text\" class=\"field\">",
+    "newText": "<input type=\"text\" class=\"field\" aria-label=\"Search the catalogue\">",
+    "explanation": "People using a screen reader now hear what the search field is for."
+  },
+  "library-contact|html-has-lang|contact.html|2": {
+    "oldText": "<html>",
+    "newText": "<html lang=\"en\">",
+    "explanation": "Screen readers now know the contact page is in English, so they pronounce it correctly."
+  },
+  "library-contact|document-title|contact.html|3": {
+    "oldText": "<head>",
+    "newText": "<head>\n    <title>Contact Green Valley Library</title>",
+    "explanation": "The browser tab and screen readers now announce that this is the library contact page."
+  },
+  "library-contact|label|contact.html|10": {
+    "oldText": "      <textarea\n        class=\"field\"\n        rows=\"4\"></textarea>",
+    "newText": "      <textarea\n        class=\"field\"\n        rows=\"4\"\n        aria-label=\"Your message\"></textarea>",
+    "explanation": "People using a screen reader now hear that this field is for their message."
+  },
+  "library-contact|link-name|contact.html|15": {
+    "oldText": "<a href=\"https://example.com/map\">",
+    "newText": "<a href=\"https://example.com/map\" aria-label=\"Map to the library\">",
+    "explanation": "The icon-only map link now says where it goes."
+  }
+}

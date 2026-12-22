@@ -8,3 +8,10 @@ out/
 .Rhistory
 .accessfix/
 __pycache__/
+# Model training artifacts and downloaded base weights
+training/outputs/
+training/models/
+training/packages/
+training/.venv/
+huggingface_*/
+unsloth_compiled_cache/

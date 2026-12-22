@@ -3,13 +3,13 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createPatch } from "diff";
 import { resolveInRepo } from "../locator/locate.js";
 import type { Fix, Violation } from "../types.js";
-import type { AskModel } from "./model.js";
+import type { AskModel, ModelRequest } from "./model.js";
 import { FIX_SYSTEM } from "./prompts/fix.js";
 import { loadImage } from "./vision.js";
 
 export type Edit = { oldText: string; newText: string; explanation: string };
 
-const EDIT_SCHEMA = {
+export const EDIT_SCHEMA = {
   type: "object",
   properties: {
     oldText: { type: "string" },
@@ -19,6 +19,31 @@ const EDIT_SCHEMA = {
   required: ["oldText", "newText", "explanation"],
   additionalProperties: false,
 };
+
+/** The request for one edit. Shared with the training data builder so both see the same prompt. */
+export function fixRequest(
+  group: Violation[],
+  file: string,
+  before: string,
+  hasImage: boolean,
+  pageText = "",
+  retry = false,
+): ModelRequest {
+  const { line } = group[0].source!;
+  return {
+    system: FIX_SYSTEM,
+    schema: EDIT_SCHEMA,
+    prompt: [
+      `Violation: ${group[0].rule} (${group[0].impact})`,
+      `Elements affected:\n${[...new Set(group.map((violation) => violation.html))].join("\n")}`,
+      hasImage ? "The attached image is a screenshot of the first element." : "",
+      pageText ? `Visible text of the page:\n<page>\n${pageText}\n</page>` : "",
+      retry ? "A previous edit to this file did not solve the violation. Fix it in a different way." : "",
+      `The problem is around line ${line} of ${file}:`,
+      `<file>\n${before}\n</file>`,
+    ].join("\n\n"),
+  };
+}
 
 /** Replaces the occurrence of oldText that is closest to the given line. */
 export function applyEdit(content: string, edit: Edit, nearLine: number): string {
@@ -47,20 +72,9 @@ export async function fixViolations(group: Violation[], repo: string, ask: AskMo
   const before = await readFile(path, "utf8");
   const image = await loadImage(first);
 
-  const edit = await ask<Edit>(image ? "vision" : "fix", {
-    system: FIX_SYSTEM,
-    image,
-    schema: EDIT_SCHEMA,
-    prompt: [
-      `Violation: ${first.rule} (${first.impact})`,
-      `Elements affected:\n${[...new Set(group.map((violation) => violation.html))].join("\n")}`,
-      image ? "The attached image is a screenshot of the first element." : "",
-      pageText ? `Visible text of the page:\n<page>\n${pageText}\n</page>` : "",
-      retry ? "A previous edit to this file did not solve the violation. Fix it in a different way." : "",
-      `The problem is around line ${line} of ${file}:`,
-      `<file>\n${before}\n</file>`,
-    ].join("\n\n"),
-  });
+  const request = fixRequest(group, file, before, Boolean(image), pageText, retry);
+  request.image = image;
+  const edit = await ask<Edit>(image ? "vision" : "fix", request);
 
   const after = applyEdit(before, edit, line);
   await writeFile(path, after);

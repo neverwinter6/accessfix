@@ -34,7 +34,7 @@ Scanner → Locator → Fixer → Verifier → Reporter
 |---|---|---|
 | Scanner | Playwright + axe-core list the problems; Lighthouse scores the page | no |
 | Locator | Maps each problem to a file and line (`data-src` attribute, then text search) | only as last resort |
-| Fixer | Claude edits the source; for images it looks at a screenshot to write the alt text | yes |
+| Fixer | The fine-tuned local model edits the source; for images it looks at a screenshot to write the alt text. An Anthropic key can be selected in Account & settings to use Claude instead | yes |
 | Verifier | Scans again and compares screenshots | no |
 | Reporter | Markdown report and GitHub pull request | no |
 
@@ -46,7 +46,7 @@ A fix that fails verification gets one more attempt.
 flowchart LR
   URL[Running site] --> S[Scanner<br/>Playwright + axe]
   S --> L[Locator<br/>data-src, HTML, search]
-  L --> F[Fixer<br/>Claude]
+  L --> F[Fixer<br/>fine-tuned local model]
   F --> V{Verifier<br/>axe + screenshots}
   V -- still failing, once --> F
   V --> R[Reporter]
@@ -55,19 +55,21 @@ flowchart LR
 ```
 
 ## Quick start
-Requires Node 22.19 or newer.
+Requires Node 22.19 or newer and Ollama with the local model registered as `accessfix-qwen3.5-9b`.
+The base model can be pulled with `ollama pull qwen3.5:9b`; the fine-tune and Ollama registration are
+reproduced by the pipeline in [training/README.md](training/README.md). No API key is required.
 
 ```bash
 npm install
 npx playwright install chromium
-cp .env.example .env   # add ANTHROPIC_API_KEY (and GITHUB_TOKEN for --pr)
+cp .env.example .env   # optional: OLLAMA_HOST; add GITHUB_TOKEN for --pr
 npm run demo           # terminal 1: demo site on http://localhost:5173
 npm run fix -- --url http://localhost:5173 --repo ./demo-site   # terminal 2
 ```
 
 The report, the diff and the screenshots are saved in `out/`. The source files are restored after the run
 (also on Ctrl+C), and no pull request is opened if a fix fails or introduces a new problem;
-add `--max 2` or `--only image-alt,label` to limit the model calls (and the cost), `--keep` to keep the fixes, `--pr` to open a pull request, `--no-lighthouse` to skip the score.
+add `--max 2` or `--only image-alt,label` to limit the model calls, `--keep` to keep the fixes, `--pr` to open a pull request, `--no-lighthouse` to skip the score.
 
 Add `--crawl` to follow the links and fix every page of the site in one run (one pull request),
 or `--dry-run` to see what would be fixed and where, without any model call.
@@ -76,10 +78,11 @@ Each run also writes `out/report.html`: scores, screenshots, the code changes an
 reader gets from every element before and after.
 
 ### Web interface
-`npm run ui` starts a web page for the agent on http://localhost:4400. Searching for problems is free; before fixing them it
-shows the edits and how many AI calls they need. It then follows each step and shows the report.
+`npm run ui` starts a web page for the agent on http://localhost:4400. Searching for problems does not call the model; before fixing them it
+shows the edits and how many model calls they need. It then follows each step and shows the report.
 It runs only on your computer, because it works on your source files. Pull requests are opened from the command line.
-The **Account** dialog (user icon in the top right) saves your Anthropic API key to the local `.env` file and uses it immediately, without a restart.
+By default AccessFix uses the fine-tuned local model through Ollama; choose **Anthropic API key** in Account & settings to use Claude instead. The selection is stored in `.env` as `ACCESSFIX_PROVIDER`; without one, a saved `ANTHROPIC_API_KEY` selects Anthropic. API usage is billed by Anthropic.
+The account icon in the top right opens **Account & settings**: choose open models (Ollama) or Anthropic API key, save or remove the key, see the local model status, and toggle dark mode.
 
 ### Checking pull requests
 `npm run fix -- --url <url> --check` only scans and fails when there are problems; with
@@ -96,6 +99,13 @@ A second test site in plain HTML lives in `agent/test/fixtures/static-site`:
 npx vite agent/test/fixtures/static-site --port 5174
 npm run fix -- --url http://localhost:5174/contact.html --repo ./agent/test/fixtures/static-site --dry-run
 ```
+
+### Local model and training
+The default model is `accessfix-qwen3.5-9b`, a LoRA fine-tune of Qwen3.5-9B served by Ollama. The
+training data comes from real violations in the demo shop; the library site is held out for
+evaluation. The dataset builder, fine-tuning script, GGUF export and evaluation commands are in
+[training/README.md](training/README.md). The model keeps Qwen3.5's vision projector, so screenshots
+for alt text work without a cloud call.
 
 ## Chrome extension (experimental)
 [`extension/`](extension/README.md) scans the open page, asks Claude for source fixes and writes them to a local

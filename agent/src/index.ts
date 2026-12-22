@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { check } from "./check.js";
-import { askModel, usage } from "./fixer/model.js";
+import { askModel, provider, usage } from "./fixer/model.js";
 import { dryRun } from "./dry-run.js";
 import { run } from "./pipeline.js";
 import { findPages } from "./scanner/crawl.js";
@@ -88,5 +88,9 @@ const { report, prUrl } = await run({
 });
 
 console.log(`\n${report}\nSaved in ${outDir} (open report.html in a browser)`);
-console.log(`Model calls: ${usage.calls}, estimated cost: $${usage.usd.toFixed(3)}`);
+console.log(
+  provider() === "anthropic"
+    ? `Model calls: ${usage.calls}, estimated cost: $${usage.usd.toFixed(3)}`
+    : `Model calls: ${usage.calls}, local tokens: ${usage.inputTokens} in / ${usage.outputTokens} out`,
+);
 if (prUrl) console.log(`Pull request: ${prUrl}`);

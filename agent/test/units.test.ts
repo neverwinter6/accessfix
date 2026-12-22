@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
@@ -6,6 +7,7 @@ import { worse } from "../src/check.js";
 import { coveredByImageFix } from "../src/fixer/covered.js";
 import { applyEdit } from "../src/fixer/fix.js";
 import { locate, resolveInRepo } from "../src/locator/locate.js";
+import { withApiKey } from "../src/ui/account.js";
 import { cliArgs, isLocalRequest, readTarget } from "../src/ui/request.js";
 import { buildHtmlReport } from "../src/reporter/html.js";
 import { buildReport } from "../src/reporter/report.js";
@@ -175,8 +177,16 @@ describe("web interface", () => {
 
   it("turns the form into command line options", () => {
     const target = readTarget({ url: "http://localhost:5173", repo: "./site", crawl: true, max: 2 }, "/work");
-    expect(cliArgs(target)).toEqual(["--url=http://localhost:5173", "--repo=/work/site", "--max=2", "--crawl"]);
+    expect(cliArgs(target)).toEqual(["--url=http://localhost:5173", `--repo=${resolve("/work", "site")}`, "--max=2", "--crawl"]);
     expect(() => readTarget({ url: "file:///etc/passwd", repo: "." }, "/work")).toThrow("full address");
     expect(() => readTarget({ url: "http://localhost", repo: ".", max: 0 }, "/work")).toThrow("1 or more");
+  });
+});
+
+describe("web interface account", () => {
+  it("updates only the Anthropic key in .env", () => {
+    const before = "ANTHROPIC_API_KEY=old-key\nOTHER_VALUE=keep-me\n";
+    expect(withApiKey(before, "new-key")).toBe('OTHER_VALUE=keep-me\nANTHROPIC_API_KEY="new-key"\n');
+    expect(withApiKey(before, "")).toBe("OTHER_VALUE=keep-me\n");
   });
 });

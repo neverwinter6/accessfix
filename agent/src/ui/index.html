@@ -9,59 +9,143 @@
 <script src="/app.js" defer></script>
 </head>
 <body>
-<main>
-<header>
-  <h1>AccessFix</h1>
-  <p>Finds accessibility problems, fixes them in the code and checks every fix.</p>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="announcement">Local only — your files and API key stay on this computer</div>
+  <div class="nav-wrap">
+    <nav class="nav container" aria-label="Main">
+      <a class="brand" href="#top">AccessFix</a>
+      <div class="nav-links">
+        <a href="#scan">Scan</a>
+        <a href="#account">Account</a>
+      </div>
+      <span id="key-badge" class="key-badge">Checking key</span>
+    </nav>
+  </div>
 </header>
 
-<p id="no-key" class="notice" hidden>No API key found. You can look for problems, but to fix them add <code>ANTHROPIC_API_KEY</code> to the <code>.env</code> file and restart.</p>
-
-<form id="find-form" class="panel">
-  <div class="fields">
-    <label>Site address <input name="url" type="url" required value="http://localhost:5173"></label>
-    <label>Source folder <input name="repo" required value="./demo-site" spellcheck="false"></label>
+<main id="main">
+  <div class="container hero" id="top">
+    <p class="micro">Local accessibility review</p>
+    <h1>Find it. Fix it. Verify it.</h1>
+    <p class="lead">Point AccessFix at a running site. It finds WCAG problems, edits the source code and checks every fix, so you can review a pull request instead of a spreadsheet.</p>
   </div>
-  <label class="check"><input name="crawl" type="checkbox" checked> Check every page, not just this one</label>
-  <button id="find">Find problems</button>
-  <span class="hint">Free: no AI, no changes</span>
-</form>
 
-<p id="message" role="status"></p>
+  <section class="ticker" aria-label="Latest run">
+    <div class="container ticker-grid">
+      <div>
+        <span class="micro">Pages scanned</span>
+        <strong id="metric-pages">—</strong>
+      </div>
+      <div>
+        <span class="micro">Problems found</span>
+        <strong id="metric-problems">—</strong>
+      </div>
+      <div>
+        <span class="micro">Edits planned</span>
+        <strong id="metric-edits">—</strong>
+      </div>
+      <div>
+        <span class="micro">AI calls</span>
+        <strong id="metric-calls">0</strong>
+      </div>
+    </div>
+  </section>
 
-<section id="found" class="panel" aria-labelledby="found-title" hidden>
-  <h2 id="found-title" tabindex="-1"></h2>
-  <p id="found-note" class="hint"></p>
-  <ul id="edits" aria-label="Edits to make"></ul>
-  <form id="fix-form">
-    <label id="max-label">Edits to make <input name="max" type="number" min="1" required></label>
-    <label class="check"><input name="keep" type="checkbox"> Keep the fixes in my files <span class="hint">(otherwise they are restored after the report)</span></label>
-    <button id="fix"></button>
-    <span id="cost" class="hint"></span>
-  </form>
-</section>
+  <div class="container workspace">
+    <div id="no-key" class="notice" role="status" hidden>
+      <span class="micro">API key</span>
+      <p>No API key saved. You can scan for problems for free; add your Anthropic key in <a href="#account">Account</a> to fix them.</p>
+    </div>
 
-<section id="progress" class="panel" aria-labelledby="progress-title" hidden>
-  <h2 id="progress-title" tabindex="-1">Working</h2>
-  <ol id="steps">
-    <li data-step="scan">Scan</li>
-    <li data-step="locate">Locate</li>
-    <li data-step="fix">Fix</li>
-    <li data-step="verify">Verify</li>
-    <li data-step="report">Report</li>
-  </ol>
-  <p id="now" role="status"></p>
-  <button id="stop" type="button" class="secondary">Stop</button>
-  <details><summary>Details</summary><pre id="log" tabindex="0" aria-label="Agent log"></pre></details>
-</section>
+    <div class="top-grid">
+      <section id="scan" class="card" aria-labelledby="scan-title">
+        <div class="card-head">
+          <h2 id="scan-title">Scan a site</h2>
+          <span class="micro">Free · no AI · no changes</span>
+        </div>
+        <form id="find-form">
+          <div class="fields">
+            <label>Site address <input name="url" type="url" required value="http://localhost:5173"></label>
+            <label>Source folder <input name="repo" required value="./demo-site" spellcheck="false"></label>
+          </div>
+          <label class="check"><input name="crawl" type="checkbox" checked> Check every page, not just this one</label>
+          <div class="form-actions">
+            <button id="find" class="button button-primary">Find problems</button>
+            <span class="hint">Free: no AI, no changes</span>
+          </div>
+        </form>
+      </section>
 
-<section id="result" aria-labelledby="result-title" hidden>
-  <div class="result-head">
-    <h2 id="result-title">Report</h2>
-    <a href="/report" target="_blank" rel="noopener">Open in a new tab</a>
+      <aside id="account" class="card account" aria-labelledby="account-title">
+        <div class="card-head">
+          <h2 id="account-title">Account</h2>
+          <span class="micro">Anthropic API key</span>
+        </div>
+        <p id="key-state" class="key-state">Checking API key…</p>
+        <p class="hint">Stored in <code>.env</code> on this computer. Sent only to Anthropic when you run a fix.</p>
+        <form id="account-form">
+          <label for="api-key">API key</label>
+          <input id="api-key" name="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
+          <div class="form-actions">
+            <button type="submit" class="button button-outline">Save key</button>
+            <button type="button" id="clear-key" class="button button-ghost" hidden>Remove key</button>
+          </div>
+          <p id="account-message" class="hint" role="status"></p>
+        </form>
+      </aside>
+    </div>
+
+    <p id="message" class="message" role="status"></p>
+
+    <section id="found" class="card" aria-labelledby="found-title" hidden>
+      <h2 id="found-title" tabindex="-1"></h2>
+      <p id="found-note" class="hint"></p>
+      <ul id="edits" aria-label="Edits to make"></ul>
+      <form id="fix-form">
+        <div class="fix-options">
+          <label id="max-label">Edits to make <input name="max" type="number" min="1" required></label>
+          <label class="check"><input name="keep" type="checkbox"> Keep the fixes in my files <span class="hint">(otherwise they are restored after the report)</span></label>
+        </div>
+        <div class="form-actions">
+          <button id="fix" class="button button-primary">Fix with AI</button>
+          <span id="cost" class="hint"></span>
+        </div>
+      </form>
+    </section>
+
+    <section id="progress" class="card" aria-labelledby="progress-title" hidden>
+      <h2 id="progress-title" tabindex="-1">Working</h2>
+      <ol id="steps">
+        <li data-step="scan">Scan</li>
+        <li data-step="locate">Locate</li>
+        <li data-step="fix">Fix</li>
+        <li data-step="verify">Verify</li>
+        <li data-step="report">Report</li>
+      </ol>
+      <p id="now" class="message" role="status"></p>
+      <div class="form-actions">
+        <button id="stop" type="button" class="button button-outline">Stop</button>
+      </div>
+      <details><summary>Details</summary><pre id="log" tabindex="0" aria-label="Agent log"></pre></details>
+    </section>
+
+    <section id="result" aria-labelledby="result-title" hidden>
+      <div class="result-head">
+        <h2 id="result-title">Report</h2>
+        <a href="/report" target="_blank" rel="noopener">Open in a new tab</a>
+      </div>
+      <iframe id="report" title="AccessFix report"></iframe>
+    </section>
   </div>
-  <iframe id="report" title="AccessFix report"></iframe>
-</section>
 </main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span class="micro">AccessFix</span>
+    <span class="micro">Local accessibility review · Files stay on this computer</span>
+  </div>
+</footer>
 </body>
 </html>

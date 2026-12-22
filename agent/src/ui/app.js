@@ -2,6 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const findForm = $("find-form");
 const fixForm = $("fix-form");
+const accountForm = $("account-form");
 const STEPS = ["scan", "locate", "fix", "verify", "report"];
 const RULE_NAMES = {
   "image-alt": "Image without a description",
@@ -26,8 +27,22 @@ function say(element, text, isError = false) {
   element.classList.toggle("error", isError);
 }
 
+/** Enables or disables the forms while an action is running. */
 function setBusy(busy) {
   for (const control of document.querySelectorAll("form input, form button")) control.disabled = busy;
+  if (!busy) showCost();
+}
+
+/** Shows whether the account has an API key, here and in the header. */
+function setKeyState(available) {
+  hasKey = available;
+  $("no-key").hidden = available;
+  $("key-state").textContent = available ? "Key saved on this computer." : "No API key saved yet.";
+  $("key-state").classList.toggle("is-saved", available);
+  $("clear-key").hidden = !available;
+  $("key-badge").textContent = available ? "Key saved" : "No key";
+  $("key-badge").classList.toggle("is-saved", available);
+  showCost();
 }
 
 function showFound({ pages, violations, contrast, edits, unlocated }) {
@@ -48,6 +63,10 @@ function showFound({ pages, violations, contrast, edits, unlocated }) {
       return item;
     }),
   );
+  $("metric-pages").textContent = pages;
+  $("metric-problems").textContent = violations;
+  $("metric-edits").textContent = edits.length;
+  $("metric-calls").textContent = "0";
   const total = edits.length + unlocated;
   fixForm.hidden = total === 0;
   fixForm.max.max = total;
@@ -63,7 +82,7 @@ function showCost() {
   $("fix").disabled = !hasKey;
   $("cost").textContent = hasKey
     ? `Uses your credits: ${count(edits, "AI call")}, plus one for each fix that needs a second try`
-    : "Add ANTHROPIC_API_KEY to .env and restart the UI to fix.";
+    : "Add your Anthropic key in Account to fix.";
 }
 
 // The agent's log lines tell which step it is on.
@@ -99,6 +118,8 @@ findForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   target = { url: findForm.url.value, repo: findForm.repo.value, crawl: findForm.crawl.checked };
   for (const id of ["found", "progress", "result"]) $(id).hidden = true;
+  for (const id of ["metric-pages", "metric-problems", "metric-edits"]) $(id).textContent = "—";
+  $("metric-calls").textContent = "0";
   setBusy(true);
   say($("message"), "Opening the site and looking for problems…");
   try {
@@ -145,7 +166,11 @@ fixForm.addEventListener("submit", async (event) => {
       const step = stepOf(line);
       if (step) showStep(step);
       if (step === "report") inReport = true;
-      if (line.startsWith("Model calls:")) cost = line;
+      if (line.startsWith("Model calls:")) {
+        cost = line;
+        const calls = line.match(/Model calls: (\d+)/);
+        if (calls) $("metric-calls").textContent = calls[1];
+      }
       if (inReport || stopped) continue; // the page shows the full report instead
       $("log").textContent += `${line}\n`;
       lastLine = line;
@@ -177,10 +202,44 @@ $("stop").addEventListener("click", () => {
   post("/api/stop");
 });
 
+accountForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const apiKey = $("api-key").value.trim();
+  if (!apiKey) {
+    say($("account-message"), "Write your Anthropic API key first.", true);
+    $("api-key").focus();
+    return;
+  }
+  setBusy(true);
+  try {
+    const response = await post("/api/account", { apiKey });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error);
+    $("api-key").value = "";
+    setKeyState(body.hasKey);
+    say($("account-message"), "Saved. You can now fix problems with AI.");
+  } catch (error) {
+    say($("account-message"), error.message, true);
+  } finally {
+    setBusy(false);
+  }
+});
+
+$("clear-key").addEventListener("click", async () => {
+  setBusy(true);
+  try {
+    const response = await post("/api/account", { apiKey: "" });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error);
+    setKeyState(body.hasKey);
+    say($("account-message"), "Key removed.");
+  } catch (error) {
+    say($("account-message"), error.message, true);
+  } finally {
+    setBusy(false);
+  }
+});
+
 fetch("/api/status")
   .then((response) => response.json())
-  .then(({ hasKey: available }) => {
-    hasKey = available;
-    $("no-key").hidden = available;
-    showCost();
-  });
+  .then(({ hasKey: available }) => setKeyState(available));

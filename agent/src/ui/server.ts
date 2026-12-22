@@ -11,6 +11,7 @@ import { findIssues } from "../dry-run.js";
 import { planEdits } from "../plan.js";
 import { findPages } from "../scanner/crawl.js";
 import type { Violation } from "../types.js";
+import { saveApiKey } from "./account.js";
 import { cliArgs, isLocalRequest, readTarget, type Target } from "./request.js";
 
 const PORT = Number(process.env.ACCESSFIX_UI_PORT ?? 4400);
@@ -25,6 +26,7 @@ const FILES: Record<string, { path: string; type: string }> = {
   "/": { path: here("./index.html"), type: "text/html" },
   "/app.js": { path: here("./app.js"), type: "text/javascript" },
   "/style.css": { path: here("./style.css"), type: "text/css" },
+  "/inter.woff2": { path: here("./inter.woff2"), type: "font/woff2" },
   "/report": { path: join(outDir, "report.html"), type: "text/html" },
 };
 
@@ -35,10 +37,14 @@ let agent: ChildProcess | undefined;
 const json = (response: ServerResponse, status: number, body: unknown) =>
   response.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
 
-async function readBody(request: IncomingMessage): Promise<Target> {
+async function readText(request: IncomingMessage): Promise<string> {
   let text = "";
   for await (const chunk of request) text += chunk;
-  const target = readTarget(JSON.parse(text), cwd);
+  return text;
+}
+
+async function readBody(request: IncomingMessage): Promise<Target> {
+  const target = readTarget(JSON.parse(await readText(request)), cwd);
   if (!statSync(target.repo, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`Folder not found: ${target.repo}`);
   await fetch(target.url).catch(() => {
     throw new Error(`Nothing answers at ${target.url}. Start the site first, then try again.`);
@@ -113,6 +119,17 @@ const server = createServer(async (request, response) => {
   if (path === "/api/stop") {
     agent?.kill("SIGINT");
     return json(response, 200, {});
+  }
+  if (path === "/api/account") {
+    try {
+      const body = JSON.parse(await readText(request)) as { apiKey?: unknown };
+      if (typeof body.apiKey !== "string") throw new Error("The API key must be text.");
+      const apiKey = body.apiKey.trim();
+      if (/[\r\n]/.test(apiKey)) throw new Error("The API key must be on one line.");
+      return json(response, 200, { hasKey: await saveApiKey(envFile, apiKey) });
+    } catch (error) {
+      return json(response, 400, { error: (error as Error).message });
+    }
   }
   if (path !== "/api/find" && path !== "/api/fix") return json(response, 404, { error: "Not found" });
   if (busy) return json(response, 409, { error: "AccessFix is already working. Wait for it to finish." });

@@ -212,6 +212,8 @@ h3 {
 }
 
 .header-cta {
+  flex-shrink: 0;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;

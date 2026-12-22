@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AccessFix</title>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="/favicon.png">
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
 </head>
@@ -15,12 +15,21 @@
   <div class="announcement">Local only — your files and API key stay on this computer</div>
   <div class="nav-wrap">
     <nav class="nav container" aria-label="Main">
-      <a class="brand" href="#top">AccessFix</a>
+      <a class="brand" href="#top">
+        <img class="brand-mark" src="/logo-mark.png" width="456" height="420" alt="">
+        <img class="brand-wordmark" src="/logo-wordmark.png" width="738" height="192" alt="AccessFix">
+      </a>
       <div class="nav-links">
         <a href="#scan">Scan</a>
-        <a href="#account">Account</a>
       </div>
-      <span id="key-badge" class="key-badge">Checking key</span>
+      <div class="nav-actions">
+        <span id="key-badge" class="key-badge">Checking key</span>
+        <a class="account-link" href="#account" aria-label="Account" title="Account">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M12 4a4 4 0 110 8 4 4 0 010-8zm0 10c5 0 8 2.5 8 6H4c0-3.5 3-6 8-6z" />
+          </svg>
+        </a>
+      </div>
     </nav>
   </div>
 </header>

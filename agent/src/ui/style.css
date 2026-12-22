@@ -228,11 +228,22 @@ h2:focus {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-8);
   color: var(--color-ink);
-  font-size: var(--text-subheading);
-  letter-spacing: -0.02em;
   line-height: 1;
   text-decoration: none;
+}
+
+.brand-mark {
+  width: auto;
+  height: 28px;
+}
+
+.brand-wordmark {
+  width: auto;
+  height: 22px;
 }
 
 .brand:hover {
@@ -275,6 +286,33 @@ h2:focus {
   color: var(--color-ink);
   background: var(--color-highlighter-yellow);
   border-color: var(--color-highlighter-yellow);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+}
+
+.account-link {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--color-ink);
+  background: var(--color-bone);
+  border-radius: var(--radius-xl);
+  text-decoration: none;
+  transition: background-color 0.3s ease-out;
+}
+
+.account-link:hover {
+  background: var(--color-smoke);
+}
+
+.account-link svg {
+  display: block;
+  fill: currentColor;
 }
 
 /* Page */
@@ -766,8 +804,12 @@ iframe {
     gap: var(--spacing-12);
   }
 
-  .brand {
-    font-size: 18px;
+  .brand-mark {
+    height: 24px;
+  }
+
+  .brand-wordmark {
+    height: 18px;
   }
 
   .nav-links a {

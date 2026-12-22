@@ -27,6 +27,9 @@ const FILES: Record<string, { path: string; type: string }> = {
   "/app.js": { path: here("./app.js"), type: "text/javascript" },
   "/style.css": { path: here("./style.css"), type: "text/css" },
   "/inter.woff2": { path: here("./inter.woff2"), type: "font/woff2" },
+  "/logo-mark.png": { path: here("./logo-mark.png"), type: "image/png" },
+  "/logo-wordmark.png": { path: here("./logo-wordmark.png"), type: "image/png" },
+  "/favicon.png": { path: here("./favicon.png"), type: "image/png" },
   "/report": { path: join(outDir, "report.html"), type: "text/html" },
 };
 

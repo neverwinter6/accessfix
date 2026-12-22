@@ -110,3 +110,7 @@ The demo shop keeps one color contrast problem, which is reported and not change
 - Nicolò Giacometto — backend & agent
 - Francesco Cascianelli — frontend & browser
 - Alessandro Armenia — product & presentation
+
+## License
+[MIT](LICENSE). Third-party files keep their own licenses: axe-core in `extension/vendor/` (MPL-2.0), and the
+demo site photos and font (see [demo-site/CREDITS.md](demo-site/CREDITS.md)).

@@ -21,4 +21,6 @@
 | 17 | select frequenza | select-name | src/components/Newsletter.tsx |✅ |
 | – | testo grigio chiaro | color-contrast (solo segnalato) | src/styles.css | no |
 
-Ultima verifica: 21 dicembre 2026, giro completo con Claude (17 errori su 17 corretti, Lighthouse 37 → 96).
+Nota: con `--crawl` header, footer e i due errori di pagina (`index.html`) compaiono su ogni pagina. La home ha 17 errori; `/cart` e `/contact` ne hanno 10 ciascuna, per 37 violazioni totali su 3 pagine.
+
+Ultima verifica: 21 dicembre 2026, `--dry-run --crawl` sul nuovo sito demo: 17 errori in home, 37 in totale su 3 pagine (nessuna chiamata al modello).

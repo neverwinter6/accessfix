@@ -79,7 +79,7 @@ reader gets from every element before and after.
 `npm run ui` starts a web page for the agent on http://localhost:4400. Searching for problems is free; before fixing them it
 shows the edits and how many AI calls they need. It then follows each step and shows the report.
 It runs only on your computer, because it works on your source files. Pull requests are opened from the command line.
-The **Account** panel saves your Anthropic API key to the local `.env` file and uses it immediately, without a restart.
+The **Account** dialog (user icon in the top right) saves your Anthropic API key to the local `.env` file and uses it immediately, without a restart.
 
 ### Checking pull requests
 `npm run fix -- --url <url> --check` only scans and fails when there are problems; with

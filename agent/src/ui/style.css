@@ -164,7 +164,6 @@ h2:focus {
 
 #top,
 #scan,
-#account,
 #found,
 #progress,
 #result {
@@ -294,23 +293,24 @@ h2:focus {
   gap: var(--spacing-8);
 }
 
-.account-link {
+.account-button {
   width: 40px;
   height: 40px;
   display: grid;
   place-items: center;
+  padding: 0;
   color: var(--color-ink);
   background: var(--color-bone);
+  border: 0;
   border-radius: var(--radius-xl);
-  text-decoration: none;
   transition: background-color 0.3s ease-out;
 }
 
-.account-link:hover {
+.account-button:hover {
   background: var(--color-smoke);
 }
 
-.account-link svg {
+.account-button svg {
   display: block;
   fill: currentColor;
 }
@@ -368,24 +368,12 @@ h2:focus {
   padding-bottom: var(--spacing-64);
 }
 
-.top-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: var(--spacing-24);
-  align-items: start;
-  margin-bottom: var(--spacing-24);
-}
-
 .card {
   padding: var(--spacing-24);
   background: var(--color-paper);
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-cards);
   margin-bottom: var(--spacing-24);
-}
-
-.top-grid .card {
-  margin-bottom: 0;
 }
 
 .card-head {
@@ -565,6 +553,35 @@ input[type="checkbox"] {
 
 .account {
   position: relative;
+}
+
+.account-dialog {
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: var(--spacing-24);
+  overflow: auto;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-cards);
+  box-shadow: none;
+}
+
+.account-dialog::backdrop {
+  background: rgba(12, 10, 8, 0.32);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+  margin-bottom: var(--spacing-16);
+}
+
+.dialog-head h2 {
+  margin-top: var(--spacing-4);
 }
 
 .key-state {
@@ -780,10 +797,6 @@ iframe {
 }
 
 @media (max-width: 900px) {
-  .top-grid {
-    grid-template-columns: 1fr;
-  }
-
   .ticker-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -830,7 +843,8 @@ iframe {
   }
 
   .card,
-  .notice {
+  .notice,
+  .account-dialog {
     padding: var(--spacing-20);
   }
 

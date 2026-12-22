@@ -24,11 +24,19 @@
       </div>
       <div class="nav-actions">
         <span id="key-badge" class="key-badge">Checking key</span>
-        <a class="account-link" href="#account" aria-label="Account" title="Account">
+        <button
+          id="account-button"
+          class="account-button"
+          type="button"
+          aria-label="Account"
+          aria-haspopup="dialog"
+          aria-controls="account-dialog"
+          title="Account"
+        >
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path d="M12 4a4 4 0 110 8 4 4 0 010-8zm0 10c5 0 8 2.5 8 6H4c0-3.5 3-6 8-6z" />
           </svg>
-        </a>
+        </button>
       </div>
     </nav>
   </div>
@@ -65,46 +73,26 @@
   <div class="container workspace">
     <div id="no-key" class="notice" role="status" hidden>
       <span class="micro">API key</span>
-      <p>No API key saved. You can scan for problems for free; add your Anthropic key in <a href="#account">Account</a> to fix them.</p>
+      <p>No API key saved. You can scan for problems for free; use the account button in the top right to add your Anthropic key and fix them.</p>
     </div>
 
-    <div class="top-grid">
-      <section id="scan" class="card" aria-labelledby="scan-title">
-        <div class="card-head">
-          <h2 id="scan-title">Scan a site</h2>
-          <span class="micro">Free · no AI · no changes</span>
+    <section id="scan" class="card" aria-labelledby="scan-title">
+      <div class="card-head">
+        <h2 id="scan-title">Scan a site</h2>
+        <span class="micro">Free · no AI · no changes</span>
+      </div>
+      <form id="find-form">
+        <div class="fields">
+          <label>Site address <input name="url" type="url" required value="http://localhost:5173"></label>
+          <label>Source folder <input name="repo" required value="./demo-site" spellcheck="false"></label>
         </div>
-        <form id="find-form">
-          <div class="fields">
-            <label>Site address <input name="url" type="url" required value="http://localhost:5173"></label>
-            <label>Source folder <input name="repo" required value="./demo-site" spellcheck="false"></label>
-          </div>
-          <label class="check"><input name="crawl" type="checkbox" checked> Check every page, not just this one</label>
-          <div class="form-actions">
-            <button id="find" class="button button-primary">Find problems</button>
-            <span class="hint">Free: no AI, no changes</span>
-          </div>
-        </form>
-      </section>
-
-      <aside id="account" class="card account" aria-labelledby="account-title">
-        <div class="card-head">
-          <h2 id="account-title">Account</h2>
-          <span class="micro">Anthropic API key</span>
+        <label class="check"><input name="crawl" type="checkbox" checked> Check every page, not just this one</label>
+        <div class="form-actions">
+          <button id="find" class="button button-primary">Find problems</button>
+          <span class="hint">Free: no AI, no changes</span>
         </div>
-        <p id="key-state" class="key-state">Checking API key…</p>
-        <p class="hint">Stored in <code>.env</code> on this computer. Sent only to Anthropic when you run a fix.</p>
-        <form id="account-form">
-          <label for="api-key">API key</label>
-          <input id="api-key" name="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
-          <div class="form-actions">
-            <button type="submit" class="button button-outline">Save key</button>
-            <button type="button" id="clear-key" class="button button-ghost" hidden>Remove key</button>
-          </div>
-          <p id="account-message" class="hint" role="status"></p>
-        </form>
-      </aside>
-    </div>
+      </form>
+    </section>
 
     <p id="message" class="message" role="status"></p>
 
@@ -149,6 +137,27 @@
     </section>
   </div>
 </main>
+
+<dialog id="account-dialog" class="account-dialog account" aria-labelledby="account-title">
+  <div class="dialog-head">
+    <div>
+      <p class="micro">Settings</p>
+      <h2 id="account-title">Account</h2>
+    </div>
+    <button id="close-account" type="button" class="button button-ghost">Close</button>
+  </div>
+  <p id="key-state" class="key-state">Checking API key…</p>
+  <p class="hint">Stored in <code>.env</code> on this computer. Sent only to Anthropic when you run a fix.</p>
+  <form id="account-form">
+    <label for="api-key">API key</label>
+    <input id="api-key" name="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
+    <div class="form-actions">
+      <button type="submit" class="button button-outline">Save key</button>
+      <button type="button" id="clear-key" class="button button-ghost" hidden>Remove key</button>
+    </div>
+    <p id="account-message" class="hint" role="status"></p>
+  </form>
+</dialog>
 
 <footer class="site-footer">
   <div class="container footer-inner">

@@ -3,6 +3,7 @@ const $ = (id) => document.getElementById(id);
 const findForm = $("find-form");
 const fixForm = $("fix-form");
 const accountForm = $("account-form");
+const accountDialog = $("account-dialog");
 const STEPS = ["scan", "locate", "fix", "verify", "report"];
 const RULE_NAMES = {
   "image-alt": "Image without a description",
@@ -200,6 +201,19 @@ $("stop").addEventListener("click", () => {
   stopped = true;
   say($("now"), "Stopping…");
   post("/api/stop");
+});
+
+$("account-button").addEventListener("click", () => {
+  if (!accountDialog.open) {
+    accountDialog.showModal();
+    $("api-key").focus();
+  }
+});
+
+$("close-account").addEventListener("click", () => accountDialog.close());
+
+accountDialog.addEventListener("click", (event) => {
+  if (event.target === accountDialog) accountDialog.close();
 });
 
 accountForm.addEventListener("submit", async (event) => {

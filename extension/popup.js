@@ -2,6 +2,9 @@ const $ = id => document.getElementById(id);
 const FIXABLE = new Set(["image-alt", "button-name", "label", "select-name", "link-name", "html-has-lang", "document-title"]);
 const SOURCE_EXT = /\.(?:html?|[cm]?[jt]sx?|vue|svelte|astro|php|twig|njk|hbs|handlebars|ejs|erb|liquid)$/i;
 let tabId, directory = null, latest = [], proposed = [], recordedEdits = [], reviewState = "none", sourceFiles = [], hasScan = false;
+// lastScan: latest result. baseline: the scan before the first applied edit. applied: path -> original and written text.
+let lastScan = null, baseline = null, comparison = null;
+const applied = new Map();
 
 function status(id, text, bad = false) { const el = $(id); el.textContent = text; el.classList.toggle("error", bad); }
 function safePath(path) {
@@ -10,6 +13,7 @@ function safePath(path) {
 }
 async function setFolder(handle) {
   proposed = []; recordedEdits = []; reviewState = "none"; $("review-panel").classList.add("hidden");
+  applied.clear(); baseline = null; showComparison(null);
   directory = handle;
   const permission = await directory.queryPermission({ mode: "readwrite" });
   if (permission !== "granted") {
@@ -75,7 +79,7 @@ async function scan() {
   if (proposed.length) reviewState = "invalidated by a new scan";
   proposed = []; $("review-panel").classList.add("hidden");
   $("scan").disabled = true; $("summary").querySelector("strong").textContent = "Scanning with axe-core…";
-  try { await getTab(); const result = await send("scan"); showFindings(result.findings || []); status("page-label", `Scanned ${result.url} · ${result.passes} axe rules passed · ${result.incomplete} need manual review`); }
+  try { await getTab(); const result = await send("scan"); lastScan = result; showFindings(result.findings || []); status("page-label", `Scanned ${result.url} · ${result.passes} axe rules passed · ${result.incomplete} need manual review`); }
   catch (e) { $("summary").querySelector("strong").textContent = "Unable to scan this tab"; $("summary").querySelector("span").textContent = e.message || String(e); }
   finally { $("scan").disabled = false; }
 }
@@ -221,15 +225,72 @@ async function applyProposals() {
     const written = [];
     try { for (const edit of proposed) { const handle = await findHandle(edit.path); await writeLocal(handle, edit.after); written.push(edit); } }
     catch (writeError) { for (const edit of written.reverse()) { try { await writeLocal(await findHandle(edit.path), edit.before); } catch (_) {} } throw new Error(`A file write failed; attempted to restore earlier files. ${writeError.message || writeError}`); }
-    reviewState = "applied";
-    status("review-summary", `${proposed.length} reviewed file(s) written to the selected project folder.`);
-    $("verify").disabled = false; $("review-panel").classList.add("hidden");
-  } catch (e) { status("review-summary", e.message || String(e), true); $("apply").disabled = false; }
+    if (!applied.size) baseline = lastScan;
+    for (const edit of proposed) applied.set(edit.path, { before: applied.get(edit.path)?.before ?? edit.before, after: edit.after });
+    reviewState = "applied"; proposed = [];
+    $("review-panel").classList.add("hidden");
+  } catch (e) { status("review-summary", e.message || String(e), true); $("apply").disabled = false; return; }
+  await verify();
+}
+async function undoEdits() {
+  $("undo").disabled = true;
+  try {
+    const files = [];
+    for (const [path, text] of applied) {
+      const handle = await findHandle(path);
+      if (await (await handle.getFile()).text() !== text.after) throw new Error(`${path} changed after the edits were applied, so nothing was undone.`);
+      files.push([handle, text.before]);
+    }
+    for (const [handle, before] of files) await writeLocal(handle, before);
+    applied.clear(); baseline = null; reviewState = "undone by user"; showComparison(null);
+    await reloadPage(); await scan();
+    status("verify-status", `${files.length} file(s) restored to their original content.`);
+  } catch (e) { status("verify-status", e.message || String(e), true); $("undo").disabled = false; }
+}
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function reloadPage() {
+  await wait(1000); // time for the dev server to notice the changed files
+  await chrome.tabs.reload(tabId, { bypassCache: true });
+  await wait(300);
+  for (let i = 0; i < 50 && (await chrome.tabs.get(tabId)).status !== "complete"; i++) await wait(200);
+  await wait(700); // time for the app to render
+}
+/** Scans after a reload. A slow app can look broken at first, so it gets a few more tries. */
+async function scanAfterEdits() {
+  let result;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    result = await send("scan");
+    if (!compareScans(baseline, result).broken) break;
+    await wait(1000);
+  }
+  if (result.url !== baseline.url) throw new Error("The page address changed. Go back to the scanned page and verify again.");
+  return result;
+}
+function showComparison(value) {
+  comparison = value;
+  $("undo").disabled = !applied.size; $("undo").classList.toggle("hidden", !applied.size);
+  const list = $("verify-results"); list.replaceChildren();
+  if (!value) { status("verify-status", ""); return; }
+  const fixed = value.results.filter(result => result.passed).length;
+  const problems = [value.broken, value.introduced.length ? `New problems: ${value.introduced.join(", ")}.` : ""].filter(Boolean).join(" ");
+  status("verify-status", `${fixed} of ${value.results.length} findings fixed and verified. ${problems}${problems ? " Consider undoing the edits." : ""}`, !!problems);
+  for (const { finding, passed } of value.results) {
+    const li = document.createElement("li"); li.className = passed ? "verified" : "remaining";
+    li.textContent = `${passed ? "✅ Fixed" : "❌ Still there"} · ${finding.id} · ${finding.target.join(" → ")}`;
+    list.append(li);
+  }
+}
+function verificationReport() {
+  if (!comparison) return "";
+  const fixed = comparison.results.filter(result => result.passed).length;
+  const rows = comparison.results.map(({ finding, passed }) => `| ${finding.id} | ${finding.target.join(", ").replace(/\|/g, "\\|")} | ${passed ? "Fixed" : "Still there"} |`);
+  return ["", "## Verification", "", `${fixed} of ${comparison.results.length} supported findings fixed. ${comparison.broken}`, "",
+    `New problems: ${comparison.introduced.join(", ") || "none"}`, "", "| Rule | Target | Result |", "|---|---|---|", ...rows, "", "## Current findings", ""].join("\n");
 }
 function makeReport(findings, url, title, model) {
   const date = new Date().toISOString();
   const rows = findings.map(f => `| ${f.id} | ${f.impact} | ${f.supported ? "Source-fix rule" : "Report only"} | ${String(f.title).replace(/\|/g,"\\|")} | ${String(f.detail || "").replace(/\s+/g," ").replace(/\|/g,"\\|")} | ${(f.target||[]).join(", ").replace(/\|/g,"\\|")} |`).join("\n");
-  return `# AccessFix local accessibility report\n\n- Scanned: ${date}\n- Page: ${url}\n- Page title: ${title || "(empty)"}\n- Tool: axe-core 4.14.1 (WCAG 2 A/AA, WCAG 2.1 A/AA, WCAG 2.2 AA and best-practice tags)\n- AI model: ${model || "not used"}\n- Findings: ${findings.length}\n- Source proposal disposition: ${reviewState}\n\n| Rule | Impact | Handling | Finding | Summary | Target |\n|---|---|---|---|---|---|\n${rows || "| — | — | — | No axe violations found | — | — |"}\n\n## Scope and limitations\n\nVerification screenshot: verification.png when Chrome permits capture (capture can be unavailable on protected pages).\n\nThis report is a point-in-time axe-core scan, not a complete manual accessibility audit or a WCAG conformance certification. Axe incomplete checks require human review. Lighthouse is not run by this extension. Only image-alt, button-name, label, select-name, link-name, html-has-lang and document-title findings are eligible for AI source proposals; all other rules (including color contrast) remain report-only. Confirm source edits manually and validate in context.\n`;
+  return `# AccessFix local accessibility report\n\n- Scanned: ${date}\n- Page: ${url}\n- Page title: ${title || "(empty)"}\n- Tool: axe-core 4.14.1 (WCAG 2 A/AA, WCAG 2.1 A/AA, WCAG 2.2 AA and best-practice tags)\n- AI model: ${model || "not used"}\n- Findings: ${findings.length}\n- Source proposal disposition: ${reviewState}\n${verificationReport()}\n| Rule | Impact | Handling | Finding | Summary | Target |\n|---|---|---|---|---|---|\n${rows || "| — | — | — | No axe violations found | — | — |"}\n\n## Scope and limitations\n\nVerification screenshot: verification.png when Chrome permits capture (capture can be unavailable on protected pages).\n\nThis report is a point-in-time axe-core scan, not a complete manual accessibility audit or a WCAG conformance certification. Axe incomplete checks require human review. Lighthouse is not run by this extension. Only image-alt, button-name, label, select-name, link-name, html-has-lang and document-title findings are eligible for AI source proposals; all other rules (including color contrast) remain report-only. Confirm source edits manually and validate in context.\n`;
 }
 async function saveArtifacts(findings, url, title, screenshot) {
   const report = makeReport(findings, url, title, $("model").value);
@@ -242,8 +303,17 @@ async function saveArtifacts(findings, url, title, screenshot) {
 }
 async function verify() {
   $("verify").disabled = true;
-  try { await getTab(); const result = await send("scan"); showFindings(result.findings || []); let screenshot = null; try { screenshot = await chrome.tabs.captureVisibleTab(null, { format:"png" }); } catch (_) {} await saveArtifacts(result.findings || [], result.url, result.title, screenshot); }
-  catch(e) { status("page-label", `Verification/report failed: ${e.message || e}`, true); }
+  try {
+    let result;
+    if (applied.size) {
+      status("verify-status", "Reloading the page and scanning it again…");
+      await reloadPage(); result = await scanAfterEdits();
+      showComparison(compareScans(baseline, result));
+    } else { await getTab(); result = await send("scan"); }
+    lastScan = result; showFindings(result.findings || []);
+    let screenshot = null; try { screenshot = await chrome.tabs.captureVisibleTab(null, { format:"png" }); } catch (_) {}
+    await saveArtifacts(result.findings || [], result.url, result.title, screenshot);
+  } catch(e) { status("verify-status", `Verification failed: ${e.message || e}`, true); $("undo").classList.toggle("hidden", !applied.size); $("undo").disabled = !applied.size; }
   finally { refreshButtons(); }
 }
 $("choose-folder").addEventListener("click", chooseFolder);
@@ -255,5 +325,6 @@ $("generate").addEventListener("click", propose);
 $("apply").addEventListener("click", applyProposals);
 $("discard").addEventListener("click", () => { if (proposed.length) reviewState = "discarded by user"; proposed = []; $("review-panel").classList.add("hidden"); refreshButtons(); });
 $("verify").addEventListener("click", verify);
+$("undo").addEventListener("click", undoEdits);
 restoreHandle();
 scan();

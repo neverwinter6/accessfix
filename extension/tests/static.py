@@ -17,6 +17,7 @@ assert js.count("anthropic-dangerous-direct-browser-access") == 2
 assert "github" not in js.lower() and "github" not in manifest["description"].lower()
 for rule in ("image-alt", "button-name", "label", "select-name", "link-name", "html-has-lang", "document-title"):
     assert rule in js and rule in agent, rule
-assert "review" in html.lower() and "apply reviewed edits" in html.lower()
+assert "review" in html.lower() and "apply and verify" in html.lower()
 assert (ROOT / "vendor/axe.min.js").stat().st_size > 100_000
+assert html.index("verify.js") < html.index("popup.js")
 print("static security/workflow checks passed (no API key required)")

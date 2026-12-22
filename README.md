@@ -93,7 +93,8 @@ npm run fix -- --url http://localhost:5174/contact.html --repo ./agent/test/fixt
 
 ## Chrome extension (experimental)
 [`extension/`](extension/README.md) scans the open page, asks Claude for source fixes and writes them to a local
-folder after you review them. It does not verify fixes or open pull requests: the agent does.
+folder after you review them. It then scans the page again to verify each fix, and can undo the edits. It covers
+the open page only and does not open pull requests: the agent does.
 
 ## Results
 Measured with Claude on 22 December 2026, one full run per site (Lighthouse on the home page):

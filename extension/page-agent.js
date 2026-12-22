@@ -24,7 +24,7 @@
     const visibleText = (el?.innerText || el?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 300);
     return {
       id: rule.id, title: rule.help || rule.id, detail: (node.failureSummary || rule.description || "").replace(/\s+/g, " ").slice(0, 700),
-      impact: rule.impact || "unknown", target: (node.target || []).slice(0, 6), html: snippet,
+      impact: rule.impact || "unknown", bestPractice: rule.tags.includes("best-practice"), target: (node.target || []).slice(0, 6), html: snippet,
       text: visibleText, sourceHints: el ? sourceHints(el) : [], supported: supported.has(rule.id), element: el
     };
   }
@@ -34,7 +34,8 @@
     const out = [];
     for (const violation of results.violations) for (const node of violation.nodes) out.push(serializeIssue(violation, node));
     lastFindings = out;
-    return { findings: out.map(({ element, ...issue }, index) => ({ ...issue, index })), passes: results.passes.length, incomplete: results.incomplete.length, url: location.href, title: document.title };
+    return { findings: out.map(({ element, ...issue }, index) => ({ ...issue, index })), passes: results.passes.length, incomplete: results.incomplete.length, url: location.href, title: document.title,
+      elementCount: document.querySelectorAll("body *").length, compileError: !!document.querySelector("vite-error-overlay") };
   }
   function restore() {
     for (const { el, key, had, value } of [...originals.values()].reverse()) {

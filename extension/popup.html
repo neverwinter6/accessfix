@@ -36,15 +36,19 @@
       <h2>4 · Review before writing</h2>
       <p id="review-summary" class="muted">Proposals have not been applied.</p>
       <div id="diffs"></div>
-      <div class="actions"><button id="apply" class="primary" disabled>Apply reviewed edits</button><button id="discard" class="secondary">Discard</button></div>
+      <div class="actions"><button id="apply" class="primary" disabled>Apply and verify</button><button id="discard" class="secondary">Discard</button></div>
     </section>
     <section class="panel">
       <h2>5 · Verify and report</h2>
       <button id="verify" class="secondary full" disabled>Rescan and save local report</button>
-      <p class="muted tiny">Reports and unified diffs are written only inside the selected folder under <code>.accessfix/</code>. No GitHub, commit, or PR integration.</p>
+      <div id="verify-status" class="status" aria-live="polite"></div>
+      <ul id="verify-results" aria-label="Verification results"></ul>
+      <button id="undo" class="secondary full hidden" disabled>Undo edits</button>
+      <p class="muted tiny">Keep this window open until you are happy with the result: closing it forgets how to undo. Reports and unified diffs are written only inside the selected folder under <code>.accessfix/</code>. No GitHub, commit, or PR integration.</p>
     </section>
     <p class="footnote">Source text is sent to Anthropic only when you request proposals, using your key and selected model. Axe results and source are otherwise processed locally. Lighthouse is not included; this extension is not a WCAG conformance certification.</p>
   </main>
+  <script src="verify.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

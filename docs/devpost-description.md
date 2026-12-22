@@ -41,7 +41,7 @@ helpful: our first page title was just "Home" until we gave the model the page c
 
 ## What's next
 More issue types, support for more frameworks, a Shopify app for store owners, and turning our
-experimental Chrome extension into a full companion that also verifies its fixes.
+experimental Chrome extension, which already verifies its fixes on the open page, into a full companion.
 
 ## Business model
 Free and open source for individual developers; a paid hosted service that checks every pull request

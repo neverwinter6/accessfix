@@ -1,7 +1,8 @@
 # AccessFix Chrome (experimental)
 
-> An optional companion to the AccessFix agent, for trying fixes from the browser. It does **not** verify fixes
-> or open pull requests: for that, use the agent (see the [main README](../README.md)).
+> An optional companion to the AccessFix agent, for trying fixes from the browser. It verifies
+> the open page only. For whole sites, Lighthouse, screenshot comparison and pull requests, use the agent
+> (see the [main README](../README.md)).
 
 AccessFix is a Manifest V3 Chrome extension for auditing the currently open development page, locating likely source files inside a user-selected project folder, asking Anthropic for conservative accessibility edits, and requiring a human diff review before any source write.
 
@@ -12,8 +13,9 @@ AccessFix is a Manifest V3 Chrome extension for auditing the currently open deve
 3. Open your local development site in Chrome over HTTP(S), then open the extension.
 4. Choose the project folder that contains that page's source. Chrome asks for directory access; the handle is kept locally in extension IndexedDB so the chooser need not be repeated. Revoke access/remove the extension to withdraw that grant.
 5. Enter your own Anthropic API key in the popup, select **Load models**, then select an available Claude model. Model IDs are fetched live from the Anthropic Models API; the newest Sonnet is preselected when available. Re-enter the key when reopening the popup.
-6. Scan the page. To request code proposals, select **Generate source fix proposals**. Inspect every proposed complete-file before/after diff, then explicitly choose **Apply reviewed edits**. Nothing is written before that action.
-7. Select **Rescan and save local report** to re-run axe and save the report, diff, and best-effort screenshot in `<selected-project>/.accessfix/`.
+6. Scan the page. To request code proposals, select **Generate source fix proposals**. Inspect every proposed complete-file before/after diff, then explicitly choose **Apply and verify**. Nothing is written before that action.
+7. After writing, the extension reloads the page, scans it again and shows which findings are fixed and which are still there. It warns when the page broke or a new problem appeared. **Undo edits** restores the original files; it works until you close the popup.
+8. The report, diff, and best-effort screenshot are saved in `<selected-project>/.accessfix/`. **Rescan and save local report** repeats the check.
 
 ## Local-only and secret handling
 
@@ -37,7 +39,7 @@ Lighthouse is not run. The extension's axe scan is not exhaustive and does not c
 
 After the post-edit verification action, the extension writes:
 
-- `.accessfix/report.md` — timestamp, page URL/title, axe scope, rule, impact, handling classification, finding and target, plus limitations.
+- `.accessfix/report.md` — timestamp, page URL/title, verification result, axe scope, rule, impact, handling classification, finding and target, plus limitations.
 - `.accessfix/fixes.diff` — unified diff for the reviewed file changes (or a note when none were proposed).
 - `.accessfix/verification.png` — best-effort screenshot of the active tab after rescanning; if Chrome blocks capture, the other report artifacts are still saved.
 
@@ -49,6 +51,7 @@ The deterministic static test and JavaScript syntax checks need no API key. The 
 
 ```sh
 python3 tests/static.py
+node --test tests/verify.test.mjs
 node --check popup.js
 node --check page-agent.js
 python3 -m pip install -r requirements-test.txt

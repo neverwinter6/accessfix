@@ -22,6 +22,7 @@ Octokit per le PR, demo site in React + Vite, test con vitest.
 - agent/src/reporter/: PR con Octokit e report leggibile
 - plugin/vite-plugin-data-src/: aggiunge data-src="file:riga" agli elementi (solo in dev)
 - demo-site/: sito demo con circa 15 errori inseriti apposta (elenco in ISSUES.md)
+- extension/: estensione Chrome sperimentale (di Francesco); chiama Claude dal browser con la chiave dell'utente
 - docs/: script del video demo e testo Devpost
 
 ## Regole

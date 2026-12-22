@@ -21,3 +21,4 @@ jobs:
       - run: npm test
       - run: npx tsc -p agent
       - run: npx tsc -p demo-site
+      - run: python3 extension/tests/static.py

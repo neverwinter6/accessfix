@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "AccessFix — Local Accessibility Workflow",
+  "version": "2.0.0",
+  "description": "Audit a local development page and review accessibility source fixes before writing to a selected project folder.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["https://api.anthropic.com/*"],
+  "action": {
+    "default_title": "AccessFix",
+    "default_popup": "popup.html"
+  }
+}

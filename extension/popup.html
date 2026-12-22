@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AccessFix</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header><img class="brand-logo" src="assets/accessfix-logo.png" alt="AccessFix logo"><div><h1>AccessFix</h1><p>Local accessibility workflow</p></div></header>
+  <main>
+    <section class="panel">
+      <h2>1 · Local project</h2>
+      <p class="muted">Choose the project folder that owns the page currently open in your browser.</p>
+      <button id="choose-folder" class="secondary full">Choose project folder</button>
+      <div id="folder-label" class="status" aria-live="polite">No folder selected</div>
+    </section>
+    <section class="panel">
+      <h2>2 · Anthropic API</h2>
+      <label for="api-key">API key <span class="muted">(held in memory only)</span></label>
+      <div class="key-row"><input id="api-key" type="password" autocomplete="off" placeholder="sk-ant-…"><button id="load-models" class="secondary">Load models</button></div>
+      <label for="model">Model</label>
+      <select id="model" disabled><option value="">Load models after entering a key</option></select>
+      <div id="api-status" class="status" aria-live="polite">Key is not saved or logged. Model IDs are loaded from Anthropic.</div>
+    </section>
+    <section class="panel">
+      <div class="section-title"><h2>3 · Audit open page</h2><button id="scan" class="secondary">Scan</button></div>
+      <div id="page-label" class="status">Open a local development page, then scan.</div>
+      <div id="summary" class="summary" aria-live="polite"><strong>Ready to check</strong><span>axe-core accessibility audit; findings remain local until you request an AI fix.</span></div>
+      <div class="list-heading"><h3>Findings</h3><span id="count">0</span></div>
+      <ul id="findings" aria-label="Accessibility findings"><li class="empty">Run a scan to see results.</li></ul>
+      <button id="generate" class="primary full" disabled>Generate source fix proposals</button>
+      <p class="muted tiny">Only these source-fix rules are proposed: image-alt, button-name, label, select-name, link-name, html-has-lang, document-title. Other axe findings (including contrast) are report-only.</p>
+    </section>
+    <section id="review-panel" class="panel hidden">
+      <h2>4 · Review before writing</h2>
+      <p id="review-summary" class="muted">Proposals have not been applied.</p>
+      <div id="diffs"></div>
+      <div class="actions"><button id="apply" class="primary" disabled>Apply reviewed edits</button><button id="discard" class="secondary">Discard</button></div>
+    </section>
+    <section class="panel">
+      <h2>5 · Verify and report</h2>
+      <button id="verify" class="secondary full" disabled>Rescan and save local report</button>
+      <p class="muted tiny">Reports and unified diffs are written only inside the selected folder under <code>.accessfix/</code>. No GitHub, commit, or PR integration.</p>
+    </section>
+    <p class="footnote">Source text is sent to Anthropic only when you request proposals, using your key and selected model. Axe results and source are otherwise processed locally. Lighthouse is not included; this extension is not a WCAG conformance certification.</p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

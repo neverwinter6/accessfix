@@ -91,12 +91,16 @@ npx vite agent/test/fixtures/static-site --port 5174
 npm run fix -- --url http://localhost:5174/contact.html --repo ./agent/test/fixtures/static-site --dry-run
 ```
 
+## Chrome extension (experimental)
+[`extension/`](extension/README.md) scans the open page, asks Claude for source fixes and writes them to a local
+folder after you review them. It does not verify fixes or open pull requests: the agent does.
+
 ## Results
 Measured with Claude on 21 December 2026, one full run per site:
 
 | Site | Issues fixed and verified | Lighthouse accessibility | Model calls |
 |---|---|---|---|
-| Demo shop (React) | 17 of 17 | 37 → 96 | 14 (about $0.05) |
+| Demo shop (React), before its redesign | 17 of 17 | 37 → 96 | 14 (about $0.05) |
 | Library site (plain HTML, 2 pages) | 9 of 9 | not measured | 8 (about $0.03) |
 
 The demo shop keeps one color contrast problem, which is reported and not changed.

@@ -31,16 +31,17 @@ Mapping what the browser shows back to the code; telling identical elements apar
 broken page for a fixed one; restoring the source files even when a run is interrupted.
 
 ## Accomplishments
-On our demo site, with the real model, AccessFix fixed and verified 17 of 17 issues and raised the
-Lighthouse accessibility score from 37 to 96. On a second, plain HTML site it fixed 9 of 9 across two
-pages.
+On our three-page demo shop, with the real model, AccessFix fixed and verified 37 of 37 issues with 14
+code edits, for about 8 cents, and raised the Lighthouse accessibility score from 60 to 96. On a second,
+plain HTML site it fixed 9 of 9 and went from 66 to 100.
 
 ## What we learned
 An automatic fix is only useful if it is verified, and passing a check is not the same as being
 helpful: our first page title was just "Home" until we gave the model the page content.
 
-## What's next (Shopify app, browser extension)
-More issue types, support for more frameworks, a Shopify app for store owners and a browser extension.
+## What's next
+More issue types, support for more frameworks, a Shopify app for store owners, and turning our
+experimental Chrome extension into a full companion that also verifies its fixes.
 
 ## Business model
 Free and open source for individual developers; a paid hosted service that checks every pull request

@@ -96,12 +96,12 @@ npm run fix -- --url http://localhost:5174/contact.html --repo ./agent/test/fixt
 folder after you review them. It does not verify fixes or open pull requests: the agent does.
 
 ## Results
-Measured with Claude on 21 December 2026, one full run per site:
+Measured with Claude on 22 December 2026, one full run per site (Lighthouse on the home page):
 
 | Site | Issues fixed and verified | Lighthouse accessibility | Model calls |
 |---|---|---|---|
-| Demo shop (React), before its redesign | 17 of 17 | 37 → 96 | 14 (about $0.05) |
-| Library site (plain HTML, 2 pages) | 9 of 9 | not measured | 8 (about $0.03) |
+| Demo shop (React, 3 pages) | 37 of 37 | 60 → 96 | 14 (about $0.08) |
+| Library site (plain HTML, 2 pages) | 9 of 9 | 66 → 100 | 8 (about $0.03) |
 
 The demo shop keeps one color contrast problem, which is reported and not changed.
 

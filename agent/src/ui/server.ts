@@ -34,8 +34,8 @@ const FILES: Record<string, { path: string; type: string }> = {
   "/logo-mark.png": { path: here("./logo-mark.png"), type: "image/png" },
   "/logo-wordmark.png": { path: here("./logo-wordmark.png"), type: "image/png" },
   "/favicon.png": { path: here("./favicon.png"), type: "image/png" },
-  "/startup-light.webp": { path: here("./startup-light.webp"), type: "image/webp" },
-  "/startup-dark.webp": { path: here("./startup-dark.webp"), type: "image/webp" },
+  "/startup-light.gif": { path: here("./startup-light.gif"), type: "image/gif" },
+  "/startup-dark.gif": { path: here("./startup-dark.gif"), type: "image/gif" },
 };
 
 // Two runs at once would edit the same files.

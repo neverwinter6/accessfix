@@ -3,10 +3,10 @@ import { writeFileSync } from "node:fs";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createPatch } from "diff";
-import { coveredByImageFix } from "./fixer/covered.js";
 import { fixViolations } from "./fixer/fix.js";
 import type { AskModel } from "./fixer/model.js";
 import { locate, resolveInRepo } from "./locator/locate.js";
+import { planEdits } from "./plan.js";
 import { buildHtmlReport } from "./reporter/html.js";
 import { openPullRequest, type ChangedFile } from "./reporter/pr.js";
 import { buildReport } from "./reporter/report.js";
@@ -57,25 +57,8 @@ export async function run(options: Options) {
     violation.source = await locate(violation, repo, ask);
   }
 
-  // Violations from the same line of code (e.g. a .map) get a single edit.
-  const groups = new Map<string, Violation[]>();
-  for (const violation of summary.violations) {
-    if (!violation.source) continue;
-    const key = `${violation.rule} ${violation.source.file}:${violation.source.line}`;
-    groups.set(key, [...(groups.get(key) ?? []), violation]);
-  }
-
-  // A link or button that only needs its image described is fixed by the image-alt edit.
-  const covered = !options.only || options.only.includes("image-alt") ? coveredByImageFix(summary.violations) : new Map();
-  for (const [key, group] of groups) {
-    if (group.every((v) => covered.has(v.id))) groups.delete(key);
-  }
-
-  // Images first, so their alt text is already in place for the other edits.
-  const selected = [...groups.values()]
-    .sort((a, b) => Number(b[0].rule === "image-alt") - Number(a[0].rule === "image-alt"))
-    .filter((group) => !options.only || options.only.includes(group[0].rule))
-    .slice(0, options.max);
+  const { edits, covered } = planEdits(summary.violations, options.only);
+  const selected = edits.slice(0, options.max);
 
   const originals = new Map<string, string>();
   const changed: ChangedFile[] = [];

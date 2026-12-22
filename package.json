@@ -10,6 +10,7 @@
   ],
   "scripts": {
     "demo": "npm run dev --workspace demo-site",
+    "ui": "npm run ui --workspace agent",
     "fix": "npm run start --workspace agent --",
     "test": "npm run test --workspace agent"
   },

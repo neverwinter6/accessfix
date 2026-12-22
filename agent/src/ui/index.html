@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AccessFix</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+<header>
+  <h1>AccessFix</h1>
+  <p>Finds accessibility problems, fixes them in the code and checks every fix.</p>
+</header>
+
+<p id="no-key" class="notice" hidden>No API key found. You can look for problems, but to fix them add <code>ANTHROPIC_API_KEY</code> to the <code>.env</code> file and restart.</p>
+
+<form id="find-form" class="panel">
+  <div class="fields">
+    <label>Site address <input name="url" type="url" required value="http://localhost:5173"></label>
+    <label>Source folder <input name="repo" required value="./demo-site" spellcheck="false"></label>
+  </div>
+  <label class="check"><input name="crawl" type="checkbox" checked> Check every page, not just this one</label>
+  <button id="find">Find problems</button>
+  <span class="hint">Free: no AI, no changes</span>
+</form>
+
+<p id="message" role="status"></p>
+
+<section id="found" class="panel" aria-labelledby="found-title" hidden>
+  <h2 id="found-title" tabindex="-1"></h2>
+  <p id="found-note" class="hint"></p>
+  <ul id="edits" tabindex="0" aria-label="Edits to make"></ul>
+  <form id="fix-form">
+    <label id="max-label">Edits to make <input name="max" type="number" min="1" required></label>
+    <label class="check"><input name="keep" type="checkbox"> Keep the fixes in my files <span class="hint">(otherwise they are restored after the report)</span></label>
+    <button id="fix"></button>
+    <span id="cost" class="hint"></span>
+  </form>
+</section>
+
+<section id="progress" class="panel" aria-labelledby="progress-title" hidden>
+  <h2 id="progress-title" tabindex="-1">Working</h2>
+  <ol id="steps">
+    <li data-step="scan">Scan</li>
+    <li data-step="locate">Locate</li>
+    <li data-step="fix">Fix</li>
+    <li data-step="verify">Verify</li>
+    <li data-step="report">Report</li>
+  </ol>
+  <p id="now" role="status"></p>
+  <button id="stop" type="button" class="secondary">Stop</button>
+  <details><summary>Details</summary><pre id="log" tabindex="0" aria-label="Agent log"></pre></details>
+</section>
+
+<section id="result" aria-labelledby="result-title" hidden>
+  <div class="result-head">
+    <h2 id="result-title">Report</h2>
+    <a href="/report" target="_blank" rel="noopener">Open in a new tab</a>
+  </div>
+  <iframe id="report" title="AccessFix report"></iframe>
+</section>
+</main>
+</body>
+</html>

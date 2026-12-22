@@ -6,6 +6,7 @@ import { worse } from "../src/check.js";
 import { coveredByImageFix } from "../src/fixer/covered.js";
 import { applyEdit } from "../src/fixer/fix.js";
 import { locate, resolveInRepo } from "../src/locator/locate.js";
+import { cliArgs, isLocalRequest, readTarget } from "../src/ui/request.js";
 import { buildHtmlReport } from "../src/reporter/html.js";
 import { buildReport } from "../src/reporter/report.js";
 import type { Scan } from "../src/scanner/scan.js";
@@ -159,5 +160,23 @@ describe("check", () => {
   it("fails only for problems that are new compared to the baseline", () => {
     expect(worse({ label: 2, "link-name": 1 }, { label: 2 })).toEqual(["link-name"]);
     expect(worse({ label: 1 }, { label: 2 })).toEqual([]);
+  });
+});
+
+describe("web interface", () => {
+  const headers = { host: "localhost:4400", origin: "http://localhost:4400" };
+
+  it("refuses requests sent by other websites", () => {
+    expect(isLocalRequest("POST", headers, 4400)).toBe(true);
+    expect(isLocalRequest("POST", { ...headers, origin: "https://evil.example" }, 4400)).toBe(false);
+    expect(isLocalRequest("POST", { host: headers.host }, 4400)).toBe(false);
+    expect(isLocalRequest("GET", { host: "evil.example" }, 4400)).toBe(false);
+  });
+
+  it("turns the form into command line options", () => {
+    const target = readTarget({ url: "http://localhost:5173", repo: "./site", crawl: true, max: 2 }, "/work");
+    expect(cliArgs(target)).toEqual(["--url=http://localhost:5173", "--repo=/work/site", "--max=2", "--crawl"]);
+    expect(() => readTarget({ url: "file:///etc/passwd", repo: "." }, "/work")).toThrow("full address");
+    expect(() => readTarget({ url: "http://localhost", repo: ".", max: 0 }, "/work")).toThrow("1 or more");
   });
 });

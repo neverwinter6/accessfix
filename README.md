@@ -75,6 +75,11 @@ or `--dry-run` to see what would be fixed and where, without any model call.
 Each run also writes `out/report.html`: scores, screenshots, the code changes and what a screen
 reader gets from every element before and after.
 
+### Web interface
+`npm run ui` starts a web page for the agent on http://localhost:4400. Searching for problems is free; before fixing them it
+shows the edits and how many AI calls they need. It then follows each step and shows the report.
+It runs only on your computer, because it works on your source files. Pull requests are opened from the command line.
+
 ### Checking pull requests
 `npm run fix -- --url <url> --check` only scans and fails when there are problems; with
 `--baseline <check.json>` it fails only on new ones. The
